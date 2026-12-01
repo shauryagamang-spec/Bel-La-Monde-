@@ -48,7 +48,7 @@ export function BookingPanel({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "w-full rounded-md bg-ivory-soft/95 p-3 text-ink shadow-panel backdrop-blur-md sm:p-4",
+        "w-full rounded-md bg-ivory-soft p-3 text-ink shadow-panel sm:p-4",
         className,
       )}
     >

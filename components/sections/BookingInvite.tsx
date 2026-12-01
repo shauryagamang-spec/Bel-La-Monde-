@@ -20,16 +20,17 @@ const perks = [
  */
 export function BookingInvite() {
   return (
-    <Section className="relative isolate mt-4 overflow-hidden rounded-t-3xl bg-forest-950 text-ivory md:mt-6 md:rounded-t-[2rem]">
+    <Section className="relative isolate mt-4 overflow-clip rounded-t-3xl bg-forest-950 text-ivory md:mt-6 md:rounded-t-[2rem]">
       {/* Atmosphere — a parallax forest-river photo, darkened for legibility,
           with a warm concierge glow behind the panel. */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         <ParallaxImage src="https://images.pexels.com/photos/34676607/pexels-photo-34676607.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1600&h=1066" />
-        {/* Darken — heavier on the text (left) side, plus a top/bottom vignette. */}
-        <div className="absolute inset-0 bg-gradient-to-r from-forest-950/95 via-forest-950/82 to-forest-950/68" />
-        <div className="absolute inset-0 bg-gradient-to-b from-forest-950/55 via-transparent to-forest-950/85" />
+        {/* Light scrim — only as dark as the text (left) needs; the photo stays
+            bright across the middle/right. */}
+        <div className="absolute inset-0 bg-gradient-to-r from-forest-950/78 via-forest-950/42 to-forest-950/22" />
+        <div className="absolute inset-0 bg-gradient-to-b from-forest-950/22 via-transparent to-forest-950/50" />
         <div
-          className="concierge-glow absolute right-[2%] top-1/2 h-[34rem] w-[34rem] -translate-y-1/2 rounded-full blur-2xl"
+          className="concierge-glow absolute right-[2%] top-1/2 h-[34rem] w-[34rem] -translate-y-1/2 rounded-full"
           style={{
             background:
               "radial-gradient(circle, rgba(176,141,87,0.24), transparent 68%)",

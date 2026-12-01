@@ -34,7 +34,7 @@ export function SmartImage({
         className={cn(
           "object-cover",
           hover &&
-            "transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform hover:scale-[1.05]",
+            "transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.05]",
           className,
         )}
         {...props}

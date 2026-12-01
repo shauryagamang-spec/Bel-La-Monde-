@@ -7,6 +7,7 @@ import { Section } from "@/components/primitives/Section";
 import { Container } from "@/components/primitives/Container";
 import { AnimatedHeading } from "@/components/primitives/AnimatedHeading";
 import { Reveal } from "@/components/primitives/Reveal";
+import { spotlightMove } from "@/components/primitives/SpotlightLink";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { activities } from "@/content/activities";
 
@@ -94,10 +95,13 @@ export function HotelActivities() {
             </Reveal>
           </div>
 
-          {/* Right — floating dark activities card (frame always visible) */}
+          {/* Right — floating dark activities card (frame always visible).
+              min-w-0 lets this grid child shrink to its column — without it the
+              tile row blows the card out past the viewport and crushes the
+              left text column into a word-stack. */}
           <div
             ref={cardRef}
-            className="rounded-[1.75rem] bg-forest-900 p-5 shadow-panel ring-1 ring-ivory/10 sm:p-7 lg:-mr-2"
+            className="min-w-0 rounded-[1.75rem] bg-forest-900 p-5 shadow-panel ring-1 ring-ivory/10 sm:p-7 lg:-mr-2"
           >
             <div className="flex items-center justify-between gap-4">
               <h3 className="font-display text-2xl text-ivory sm:text-3xl">
@@ -161,7 +165,10 @@ export function HotelActivities() {
                       }
                       className="will-change-transform"
                     >
-                      <div className="overflow-hidden rounded-xl ring-1 ring-ivory/10">
+                      <div
+                    onPointerMove={spotlightMove}
+                    className="relative spotlight-card overflow-hidden rounded-xl ring-1 ring-ivory/10"
+                  >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={photo[a.slug]}

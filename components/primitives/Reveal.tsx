@@ -1,8 +1,9 @@
 "use client";
 import { motion, type Variants } from "motion/react";
-import { DURATION, EASE_ENTRANCE } from "@/lib/motion";
+import { DURATION, EASE_ENTRANCE, REVEAL_BLUR } from "@/lib/motion";
 
-/** Fade-and-rise once on scroll into view (§4.2 scroll-triggered). */
+/** Fade-rise-and-focus once on scroll into view (§4.2 scroll-triggered) — the
+ *  blur→sharp settle matches the route-enter transition sitewide. */
 export function Reveal({
   children,
   className,
@@ -19,11 +20,15 @@ export function Reveal({
   once?: boolean;
 }) {
   const variants: Variants = {
-    hidden: { opacity: 0, y },
+    hidden: { opacity: 0, y, filter: REVEAL_BLUR },
     visible: {
       opacity: 1,
       y: 0,
+      filter: "blur(0px)",
       transition: { duration: DURATION.base, ease: EASE_ENTRANCE, delay },
+      // Drop the filter/transform once settled (see lib/motion.ts) — unless the
+      // reveal can replay, in which case it must keep animatable values.
+      ...(once ? { transitionEnd: { filter: "none", transform: "none" } } : {}),
     },
   };
   return (

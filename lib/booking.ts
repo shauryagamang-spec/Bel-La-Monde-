@@ -18,6 +18,13 @@ export function buildBookingUrl(q: BookingQuery = {}): string {
   if (!base) return "#";
   try {
     const url = new URL(base);
+    // Only ever hand off to a real web origin — never javascript:/data: etc.
+    // (http allowed solely for a localhost PMS while integrating).
+    const httpsOk =
+      url.protocol === "https:" ||
+      (url.protocol === "http:" &&
+        ["localhost", "127.0.0.1"].includes(url.hostname));
+    if (!httpsOk) return "#";
     if (q.checkIn) url.searchParams.set("checkin", q.checkIn);
     if (q.checkOut) url.searchParams.set("checkout", q.checkOut);
     if (q.adults != null) url.searchParams.set("adults", String(q.adults));

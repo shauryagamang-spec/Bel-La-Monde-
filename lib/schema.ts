@@ -1,4 +1,55 @@
 import { site } from "@/content/site";
+import { groupBrand, properties, type Property } from "@/content/properties";
+
+/**
+ * JSON-LD for the Bellamonde group (rendered on every page). Honest minimum:
+ * no ratings, no fabricated addresses — just the organisation and its houses.
+ */
+export function organizationSchema() {
+  const base = site.url.replace(/\/$/, "");
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: `${groupBrand.name} ${groupBrand.descriptor}`,
+    description: groupBrand.tagline,
+    url: base,
+    sameAs: [site.social.instagram, site.social.facebook],
+    subOrganization: properties.map((p) => ({
+      "@type": "Hotel",
+      name: p.name,
+      url: `${base}${p.href}`,
+    })),
+  };
+}
+
+/**
+ * JSON-LD for one group property. Only states what we actually know: name, url,
+ * parent brand, and the location string when it's real (never "Coming soon").
+ */
+export function propertySchema(p: Property) {
+  const base = site.url.replace(/\/$/, "");
+  return {
+    "@context": "https://schema.org",
+    "@type": "Hotel",
+    name: p.name,
+    url: `${base}${p.href}`,
+    ...(p.type ? { description: p.tagline } : {}),
+    ...(p.location && p.location !== "Coming soon"
+      ? {
+          address: {
+            "@type": "PostalAddress",
+            addressLocality: p.location.replace(/\s·\s/g, ", "),
+            addressCountry: "IN",
+          },
+        }
+      : {}),
+    parentOrganization: {
+      "@type": "Organization",
+      name: `${groupBrand.name} ${groupBrand.descriptor}`,
+      url: base,
+    },
+  };
+}
 
 /** JSON-LD for the property (schema.org Resort ⊂ LodgingBusiness). */
 export function lodgingSchema() {
