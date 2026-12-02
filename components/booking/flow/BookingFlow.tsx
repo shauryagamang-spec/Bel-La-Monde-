@@ -20,7 +20,9 @@ import {
 } from "lucide-react";
 import { Container } from "@/components/primitives/Container";
 import { PlaceholderFrame } from "@/components/media/PlaceholderFrame";
+import { SmartImage } from "@/components/media/SmartImage";
 import { roomsFor, type BookableRoom, type RatePlan } from "@/content/bookingCatalog";
+import { mediaFor, type Photo } from "@/content/propertyMedia";
 import {
   EST_TAX_RATE,
   guestDetailsSchema,
@@ -212,6 +214,7 @@ export function BookingFlow({ slug }: { slug: string }) {
             {step === "rooms" && (
               <RoomsStep
                 rooms={rooms}
+                photos={mediaFor(slug)?.rooms}
                 guests={adults + children}
                 onSelect={(room, plan) => {
                   setSelection({ room, plan });
@@ -400,10 +403,12 @@ function StepperNav({ step }: { step: Step }) {
 
 function RoomsStep({
   rooms,
+  photos,
   guests,
   onSelect,
 }: {
   rooms: BookableRoom[];
+  photos?: Record<string, Photo>;
   guests: number;
   onSelect: (room: BookableRoom, plan: RatePlan) => void;
 }) {
@@ -413,99 +418,114 @@ function RoomsStep({
         Rooms and rates shown are indicative placeholders — the reservations team
         confirms live availability and the final rate before anything is charged.
       </p>
-      {rooms.map((room) => (
-        <article
-          key={room.slug}
-          className="overflow-hidden rounded-2xl bg-white ring-1 ring-ink/10"
-        >
-          <div className="grid gap-0 md:grid-cols-[19rem_1fr]">
-            <div className="p-5">
-              <div className="overflow-hidden rounded-lg">
-                <PlaceholderFrame ratio="4/3" label="Room photo to come" />
-              </div>
-              <h2 className="mt-4 font-display text-2xl text-forest-900">
-                {room.name}
-              </h2>
-              <p className="mt-1.5 text-sm text-ink-muted">{room.blurb}</p>
-              <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink-muted">
-                <li className="flex items-center gap-1.5">
-                  <Landmark className="size-3.5 text-brass-600" /> {room.sqft} sq ft
-                </li>
-                <li className="flex items-center gap-1.5">
-                  <Users className="size-3.5 text-brass-600" /> {room.occupancyLabel}
-                </li>
-                <li className="flex items-center gap-1.5">
-                  <Bed className="size-3.5 text-brass-600" /> {room.bedType}
-                </li>
-              </ul>
-              {room.view && (
-                <p className="mt-2 text-xs text-brass-600">{room.view}</p>
-              )}
-              <p className="mt-3 text-xs leading-relaxed text-ink-muted">
-                {room.features.join(" · ")}
-              </p>
-              {guests > room.maxGuests && (
-                <p className="mt-3 text-xs text-brass-600">
-                  Sleeps up to {room.maxGuests} — you may need more than one room.
-                </p>
-              )}
-            </div>
-
-            <div className="flex flex-col divide-y divide-ink/8 border-ink/10 md:border-l">
-              {room.plans.map((plan) => (
-                <div
-                  key={plan.id}
-                  className="grid gap-4 p-5 sm:grid-cols-[1fr_auto] sm:items-center"
-                >
-                  <div>
-                    <h3 className="font-display text-lg text-forest-900">
-                      {plan.name}
-                    </h3>
-                    <ul className="mt-2 flex flex-col gap-1.5">
-                      {plan.inclusions.map((inc) => (
-                        <li
-                          key={inc}
-                          className="flex items-start gap-2 text-sm text-ink-muted"
-                        >
-                          <BadgeCheck className="mt-0.5 size-3.5 shrink-0 text-brass-600" />
-                          {inc}
-                        </li>
-                      ))}
-                    </ul>
-                    {plan.note && (
-                      <p className="mt-2.5 text-xs italic text-ink-muted/80">
-                        {plan.note}
-                      </p>
-                    )}
-                  </div>
-                  <div className="flex flex-row items-center justify-between gap-4 sm:flex-col sm:items-end">
-                    <div className="text-right">
-                      {plan.compareAt && (
-                        <span className="block text-xs text-ink-muted line-through">
-                          {inr.format(plan.compareAt)}
-                        </span>
-                      )}
-                      <span className="font-display text-2xl text-forest-900">
-                        {inr.format(plan.rate)}
-                      </span>
-                      <span className="block text-[0.62rem] uppercase tracking-[0.14em] text-ink-muted">
-                        per night
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => onSelect(room, plan)}
-                      className="rounded-sm bg-brass px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-forest-950 transition-colors hover:bg-brass-400"
-                    >
-                      Select
-                    </button>
-                  </div>
+      {rooms.map((room) => {
+        // propertyMedia room photo first, then the catalog's own `image` (NH-8).
+        const photo =
+          photos?.[room.slug] ??
+          (room.image ? { src: room.image, alt: room.name } : undefined);
+        return (
+          <article
+            key={room.slug}
+            className="overflow-hidden rounded-2xl bg-white ring-1 ring-ink/10"
+          >
+            <div className="grid gap-0 md:grid-cols-[19rem_1fr]">
+              <div className="p-5">
+                <div className="overflow-hidden rounded-lg">
+                  {photo ? (
+                    <SmartImage
+                      src={photo.src}
+                      alt={photo.alt}
+                      ratio="4/3"
+                      sizes="(min-width: 768px) 19rem, 100vw"
+                    />
+                  ) : (
+                    <PlaceholderFrame ratio="4/3" label="Room photo to come" />
+                  )}
                 </div>
-              ))}
+                <h2 className="mt-4 font-display text-2xl text-forest-900">
+                  {room.name}
+                </h2>
+                <p className="mt-1.5 text-sm text-ink-muted">{room.blurb}</p>
+                <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink-muted">
+                  <li className="flex items-center gap-1.5">
+                    <Landmark className="size-3.5 text-brass-600" /> {room.sqft} sq ft
+                  </li>
+                  <li className="flex items-center gap-1.5">
+                    <Users className="size-3.5 text-brass-600" /> {room.occupancyLabel}
+                  </li>
+                  <li className="flex items-center gap-1.5">
+                    <Bed className="size-3.5 text-brass-600" /> {room.bedType}
+                  </li>
+                </ul>
+                {room.view && (
+                  <p className="mt-2 text-xs text-brass-600">{room.view}</p>
+                )}
+                <p className="mt-3 text-xs leading-relaxed text-ink-muted">
+                  {room.features.join(" · ")}
+                </p>
+                {guests > room.maxGuests && (
+                  <p className="mt-3 text-xs text-brass-600">
+                    Sleeps up to {room.maxGuests} — you may need more than one room.
+                  </p>
+                )}
+              </div>
+
+              <div className="flex flex-col divide-y divide-ink/8 border-ink/10 md:border-l">
+                {room.plans.map((plan) => (
+                  <div
+                    key={plan.id}
+                    className="grid gap-4 p-5 sm:grid-cols-[1fr_auto] sm:items-center"
+                  >
+                    <div>
+                      <h3 className="font-display text-lg text-forest-900">
+                        {plan.name}
+                      </h3>
+                      <ul className="mt-2 flex flex-col gap-1.5">
+                        {plan.inclusions.map((inc) => (
+                          <li
+                            key={inc}
+                            className="flex items-start gap-2 text-sm text-ink-muted"
+                          >
+                            <BadgeCheck className="mt-0.5 size-3.5 shrink-0 text-brass-600" />
+                            {inc}
+                          </li>
+                        ))}
+                      </ul>
+                      {plan.note && (
+                        <p className="mt-2.5 text-xs italic text-ink-muted/80">
+                          {plan.note}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex flex-row items-center justify-between gap-4 sm:flex-col sm:items-end">
+                      <div className="text-right">
+                        {plan.compareAt && (
+                          <span className="block text-xs text-ink-muted line-through">
+                            {inr.format(plan.compareAt)}
+                          </span>
+                        )}
+                        <span className="font-display text-2xl text-forest-900">
+                          {inr.format(plan.rate)}
+                        </span>
+                        <span className="block text-[0.62rem] uppercase tracking-[0.14em] text-ink-muted">
+                          per night
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onSelect(room, plan)}
+                        className="rounded-sm bg-brass px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-forest-950 transition-colors hover:bg-brass-400"
+                      >
+                        Select
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
-        </article>
-      ))}
+          </article>
+        );
+      })}
     </div>
   );
 }

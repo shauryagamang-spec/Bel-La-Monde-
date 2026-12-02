@@ -5,15 +5,19 @@ import { Section } from "@/components/primitives/Section";
 import { Container } from "@/components/primitives/Container";
 import { BrassSeam } from "@/components/primitives/BrassSeam";
 import { PlaceholderFrame } from "@/components/media/PlaceholderFrame";
+import { SmartImage } from "@/components/media/SmartImage";
+import type { PropertyMedia } from "@/content/propertyMedia";
 import { cn } from "@/lib/utils";
 
 /**
  * Pinned spaces — a single sticky image while captions scroll past beside it,
  * the active caption swapping the frame's label. Used ONCE per property page
- * (the brief's rule). Swap the placeholder frame for the real photo of each
- * space and it becomes a guided tour of the property.
+ * (the brief's rule). Given a property's real `spaces` (content/propertyMedia),
+ * the frame crossfades to each space's photo and it becomes a guided tour.
  */
-const SPACES = [
+type Space = NonNullable<PropertyMedia["spaces"]>[number];
+
+const PLACEHOLDER_SPACES: Omit<Space, "photo">[] = [
   {
     name: "The arrival",
     copy: "The first turn off the road — the gate, the drive, the moment the noise drops away.",
@@ -32,8 +36,9 @@ const SPACES = [
   },
 ];
 
-export function PinnedSpaces() {
+export function PinnedSpaces({ spaces }: { spaces?: Space[] }) {
   const [active, setActive] = useState(0);
+  const SPACES: Omit<Space, "photo">[] = spaces ?? PLACEHOLDER_SPACES;
 
   return (
     <Section className="bg-ivory-soft">
@@ -48,10 +53,38 @@ export function PinnedSpaces() {
           {/* Sticky frame — stays put, its label follows the active caption. */}
           <div className="lg:sticky lg:top-24 lg:self-start">
             <div className="overflow-hidden rounded-2xl ring-1 ring-ink/10">
-              <PlaceholderFrame
-                ratio="4/5"
-                label={`${SPACES[active].name} — photo to come`}
-              />
+              {spaces ? (
+                // All photos stacked; the active one fades in over the rest.
+                <div className="relative" style={{ aspectRatio: "4/5" }}>
+                  {spaces.map((s, i) => (
+                    <div
+                      key={s.name}
+                      aria-hidden={i !== active || undefined}
+                      className={cn(
+                        "absolute inset-0 transition-opacity duration-700 ease-out",
+                        i === active ? "opacity-100" : "opacity-0",
+                      )}
+                    >
+                      <SmartImage
+                        src={s.photo.src}
+                        alt={s.photo.alt}
+                        ratio="4/5"
+                        sizes="(min-width: 1024px) 50vw, 100vw"
+                        style={
+                          s.photo.position
+                            ? { objectPosition: s.photo.position }
+                            : undefined
+                        }
+                      />
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <PlaceholderFrame
+                  ratio="4/5"
+                  label={`${SPACES[active].name} — photo to come`}
+                />
+              )}
             </div>
             <div className="mt-4 flex gap-2">
               {SPACES.map((s, i) => (

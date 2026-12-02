@@ -129,7 +129,8 @@ export const propertyContent: Record<string, PropertyContent> = {
         noFees,
         human,
       ],
-      image: IMG.golden,
+      // Blu's own photo (Drive › BEL LA MONDE CHATTARPUR › OPERA, DSC08659).
+      image: "/media/blu/booking-palace-lawn-night.jpg",
     },
     trust: [
       { value: "4.9", label: "Guest rating", stars: true },
@@ -189,7 +190,8 @@ export const propertyContent: Record<string, PropertyContent> = {
         { icon: Heart, title: "In-house planning", note: "we run the day with you" },
         human,
       ],
-      image: IMG.river,
+      // The estate's own photo (Drive › CINDERELLA FARMS PICTURES, DSC01963).
+      image: "/media/cinderella/estate-glass-hall-day.jpg",
       imageRight: false,
     },
     trust: [
@@ -218,7 +220,8 @@ export const propertyContent: Record<string, PropertyContent> = {
         noFees,
         human,
       ],
-      image: IMG.forest,
+      // Bellanta's own photo (Drive › Library Regent, DSC09140).
+      image: "/media/bellanta/booking-red-velvet-entrance.jpg",
     },
     trust: [
       { value: "44", label: "Rooms & suites" }, // REAL (Bellanta sheets)
@@ -255,7 +258,8 @@ export const propertyContent: Record<string, PropertyContent> = {
         },
         human,
       ],
-      image: IMG.golden,
+      // Oodles' own photo (Drive › Library Aqua Den, DSC08114).
+      image: "/media/oodles/booking-candlelit-table.jpg",
     },
     trust: [
       { value: "4.6", label: "Guest rating", stars: true },

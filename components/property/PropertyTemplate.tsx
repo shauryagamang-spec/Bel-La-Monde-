@@ -32,8 +32,8 @@ import { GuestVoices } from "@/components/property/GuestVoices";
 import { TaggedWall } from "@/components/property/TaggedWall";
 import { ReachUs } from "@/components/property/ReachUs";
 import { properties, type Property } from "@/content/properties";
+import { mediaFor, type Photo, type PropertyMedia } from "@/content/propertyMedia";
 import { site } from "@/content/site";
-import { propertyMedia, type MediaImage } from "@/content/propertyMedia";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { propertySchema } from "@/lib/schema";
 
@@ -48,12 +48,14 @@ import { propertySchema } from "@/lib/schema";
  *
  * NOT used by Riverside (that's the bespoke flagship at /riverside). Each section
  * below is a self-contained "slot" — replace its <PlaceholderFrame>/copy, or drop
- * in a richer component, without touching the others.
+ * in a richer component, without touching the others. A property's real photos
+ * (and the captions on them) come from content/propertyMedia.ts; any section
+ * without an entry there keeps its placeholder.
  */
 export function PropertyTemplate({ slug }: { slug: string }) {
   const property = properties.find((p) => p.slug === slug);
   if (!property) return null;
-  const media = propertyMedia[property.slug];
+  const media = mediaFor(property.slug);
   const wa = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(
     `Hi, I'd like to enquire about ${property.name}.`,
   )}`;
@@ -81,59 +83,101 @@ export function PropertyTemplate({ slug }: { slug: string }) {
       {property.slug === "nh8" && <Nh8DecorFilm />}
       <PropertyBookingBand property={property} />
       <RoomGallery slug={property.slug} />
-      <Experiences />
-      <PinnedSpaces />
-      <Dining />
+      <Experiences media={media?.experiences} />
+      <PinnedSpaces spaces={media?.spaces} />
+      <Dining media={media?.dining} />
       {/* Guest voices after the product has been shown, before the offer ask. */}
       <GuestVoices slug={property.slug} />
       <Offers />
-      <Events wa={wa} image={media?.events} />
+      <Events wa={wa} media={media?.events} />
       {/* Tagged wall follows the celebration pitch — guests' own frames. */}
       {/* NH-8: top Instagram reels as short muted previews. */}
       {property.slug === "nh8" && <Nh8Reels />}
       <TaggedWall slug={property.slug} />
       <ReachUs slugs={[property.slug]} />
       <Story property={property} />
-      <Gallery images={media?.gallery} />
+      <Gallery photos={media?.gallery} />
       <ContactBand property={property} wa={wa} />
     </>
   );
 }
 
+/** A real photo in a locked-ratio frame, or the placeholder when there's none. */
+function PhotoFrame({
+  photo,
+  ratio,
+  sizes,
+  label,
+  hover = false,
+}: {
+  photo?: Photo;
+  ratio: string;
+  sizes: string;
+  label?: string;
+  /** Slow zoom on hover (events + gallery). */
+  hover?: boolean;
+}) {
+  if (!photo) {
+    return <PlaceholderFrame ratio={ratio} bare={!label} label={label} />;
+  }
+  return (
+    <SmartImage
+      src={photo.src}
+      alt={photo.alt}
+      ratio={ratio}
+      sizes={sizes}
+      hover={hover}
+      style={photo.position ? { objectPosition: photo.position } : undefined}
+    />
+  );
+}
+
 /* 4 · EXPERIENCES / AMENITIES — the reason people come. */
-function Experiences() {
-  const items = [
-    { icon: Sparkles, label: "Experience one" },
-    { icon: Compass, label: "Experience two" },
-    { icon: Heart, label: "Experience three" },
-    { icon: CalendarDays, label: "Experience four" },
+const EXPERIENCE_ICONS = [Sparkles, Compass, Heart, CalendarDays];
+
+function Experiences({ media }: { media?: PropertyMedia["experiences"] }) {
+  const items: { label: string; photo?: Photo }[] = media?.items ?? [
+    { label: "Experience one" },
+    { label: "Experience two" },
+    { label: "Experience three" },
+    { label: "Experience four" },
   ];
   return (
     <Section className="bg-ivory-soft">
       <Container>
         <BrassSeam align="left" className="mb-8 w-16" />
         <SectionHeading
-          eyebrow="Experiences"
-          title="Things to do here."
-          intro="The reason guests choose this property. Swap in the real experiences — and the photos that sell them."
+          eyebrow={media?.eyebrow ?? "Experiences"}
+          title={media?.title ?? "Things to do here."}
+          intro={
+            media?.intro ??
+            "The reason guests choose this property. Swap in the real experiences — and the photos that sell them."
+          }
           className="max-w-2xl"
         />
         <StaggerGrid className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {items.map(({ icon: Icon, label }) => (
-            <StaggerItem
-              key={label}
-              className="relative overflow-hidden rounded-xl ring-1 ring-ink/10"
-            >
-              <PlaceholderFrame ratio="4/5" bare />
-              <div className="absolute inset-0 bg-gradient-to-t from-forest-950/80 to-transparent" />
-              <span className="absolute left-4 top-4 grid size-9 place-items-center rounded-full border border-ivory/20 text-brass-300">
-                <Icon className="size-4.5" strokeWidth={1.6} />
-              </span>
-              <h3 className="absolute inset-x-0 bottom-0 p-5 font-display text-xl text-ivory">
-                {label}
-              </h3>
-            </StaggerItem>
-          ))}
+          {items.map(({ label, photo }, i) => {
+            const Icon = EXPERIENCE_ICONS[i % EXPERIENCE_ICONS.length];
+            return (
+              <StaggerItem
+                key={label}
+                className="relative overflow-hidden rounded-xl ring-1 ring-ink/10"
+              >
+                <PhotoFrame
+                  photo={photo}
+                  ratio="4/5"
+                  sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-forest-950/80 to-transparent" />
+                <span className="absolute left-4 top-4 grid size-9 place-items-center rounded-full border border-ivory/20 text-brass-300">
+                  <Icon className="size-4.5" strokeWidth={1.6} />
+                </span>
+                <h3 className="absolute inset-x-0 bottom-0 p-5 font-display text-xl text-ivory">
+                  {label}
+                </h3>
+              </StaggerItem>
+            );
+          })}
         </StaggerGrid>
       </Container>
     </Section>
@@ -141,19 +185,27 @@ function Experiences() {
 }
 
 /* 5 · DINING — its own photographed moment. */
-function Dining() {
+function Dining({ media }: { media?: PropertyMedia["dining"] }) {
   return (
     <Section className="bg-ivory">
       <Container>
         <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
           <Reveal className="overflow-hidden rounded-2xl ring-1 ring-ink/10">
-            <PlaceholderFrame ratio="4/3" label="Dining photo to come" />
+            <PhotoFrame
+              photo={media?.photo}
+              ratio="4/3"
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              label="Dining photo to come"
+            />
           </Reveal>
           <div>
             <SectionHeading
               eyebrow="Dining"
               title="At the table."
-              intro="A kitchen worth staying in for. Add the restaurant, the signature dishes, the long-evening photography."
+              intro={
+                media?.intro ??
+                "A kitchen worth staying in for. Add the restaurant, the signature dishes, the long-evening photography."
+              }
               className="max-w-xl"
             />
             <span className="mt-7 inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.14em] text-brass-600">
@@ -207,7 +259,13 @@ function Offers() {
 }
 
 /* 7 · WEDDINGS & EVENTS — high-ticket, enquiry-driven. */
-function Events({ wa, image }: { wa: string; image?: MediaImage }) {
+function Events({
+  wa,
+  media,
+}: {
+  wa: string;
+  media?: PropertyMedia["events"];
+}) {
   return (
     <Section className="bg-forest-950 text-ivory">
       <Container>
@@ -218,8 +276,8 @@ function Events({ wa, image }: { wa: string; image?: MediaImage }) {
               A place to celebrate.
             </h2>
             <p className="mt-6 max-w-md text-lg leading-relaxed text-ivory/70">
-              Weddings, offsites and events. Add the venues, the capacities and
-              the gallery — then send enquiries straight to the team.
+              {media?.intro ??
+                "Weddings, offsites and events. Add the venues, the capacities and the gallery — then send enquiries straight to the team."}
             </p>
             <a
               href={wa}
@@ -231,17 +289,12 @@ function Events({ wa, image }: { wa: string; image?: MediaImage }) {
             </a>
           </div>
           <Reveal className="overflow-hidden rounded-2xl ring-1 ring-ivory/10">
-            {image ? (
-              <SmartImage
-                src={image.src}
-                alt={image.alt}
-                ratio="4/3"
-                sizes="(min-width: 1024px) 40rem, 100vw"
-                hover
-              />
-            ) : (
-              <PlaceholderFrame ratio="4/3" bare />
-            )}
+            <PhotoFrame
+              photo={media?.photo}
+              ratio="4/3"
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              hover
+            />
           </Reveal>
         </div>
       </Container>
@@ -270,7 +323,8 @@ function Story({ property }: { property: Property }) {
 }
 
 /* 10 · GALLERY. */
-function Gallery({ images }: { images?: MediaImage[] }) {
+function Gallery({ photos }: { photos?: Photo[] }) {
+  const tiles: (Photo | undefined)[] = photos ?? Array.from({ length: 8 });
   return (
     <Section className="bg-ivory">
       <Container>
@@ -283,28 +337,21 @@ function Gallery({ images }: { images?: MediaImage[] }) {
           className="mt-14 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
           stagger={0.06}
         >
-          {images
-            ? images.map((img) => (
-                <StaggerItem key={img.src} className="overflow-hidden rounded-lg">
-                  <SmartImage
-                    src={img.src}
-                    alt={img.alt}
-                    ratio="1/1"
-                    sizes="(min-width: 1024px) 18rem, (min-width: 640px) 33vw, 50vw"
-                    hover
-                  />
-                </StaggerItem>
-              ))
-            : Array.from({ length: 8 }).map((_, i) => (
-            <StaggerItem key={i} className="overflow-hidden rounded-lg">
-              <PlaceholderFrame ratio="1/1" bare />
+          {tiles.map((photo, i) => (
+            <StaggerItem key={photo?.src ?? i} className="overflow-hidden rounded-lg">
+              <PhotoFrame
+                photo={photo}
+                ratio="1/1"
+                sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+                hover
+              />
             </StaggerItem>
           ))}
         </StaggerGrid>
-        {!images && (
-        <p className="mt-6 flex items-center justify-center gap-2 text-[0.62rem] uppercase tracking-[0.28em] text-ink-muted">
-          <Camera className="size-3.5" /> Real photography to come
-        </p>
+        {!photos && (
+          <p className="mt-6 flex items-center justify-center gap-2 text-[0.62rem] uppercase tracking-[0.28em] text-ink-muted">
+            <Camera className="size-3.5" /> Real photography to come
+          </p>
         )}
       </Container>
     </Section>

@@ -10,17 +10,20 @@ import { PlaceholderFrame } from "@/components/media/PlaceholderFrame";
 import { SmartImage } from "@/components/media/SmartImage";
 import { spotlightMove } from "@/components/primitives/SpotlightLink";
 import { roomsFor, type BookableRoom } from "@/content/bookingCatalog";
+import { mediaFor, type Photo } from "@/content/propertyMedia";
 
 /**
  * Rooms marquee — the property's ACTUAL room categories (content/bookingCatalog:
  * real for Blu & Cinderella Farms, placeholders elsewhere) drifting on a
  * seamless, always-on loop. The list is rendered twice so translateX(-50%) is
  * exactly one copy → no seam; keeps drifting under the cursor (keyboard focus
- * pauses), freezes for reduced motion. Cards link into /book/[slug]. Photos are
- * placeholder frames until the shoots land.
+ * pauses), freezes for reduced motion. Cards link into /book/[slug]. Photos come
+ * from content/propertyMedia.ts (`rooms`, keyed by room slug); a room without
+ * one keeps its placeholder frame.
  */
 export function RoomGallery({ slug }: { slug: string }) {
   const rooms = roomsFor(slug);
+  const photos = mediaFor(slug)?.rooms;
   if (rooms.length === 0) return null;
   // Short lists loop too tight — double up before duplicating for the seam.
   const strip = rooms.length < 3 ? [...rooms, ...rooms] : rooms;
@@ -47,7 +50,14 @@ export function RoomGallery({ slug }: { slug: string }) {
               aria-hidden={i >= strip.length || undefined}
               className="mr-6 w-[80vw] shrink-0 sm:w-[22rem]"
             >
-              <RoomCard room={room} bookHref={`/book/${slug}`} />
+              <RoomCard
+                room={room}
+                photo={
+                  photos?.[room.slug] ??
+                  (room.image ? { src: room.image, alt: room.name } : undefined)
+                }
+                bookHref={`/book/${slug}`}
+              />
             </div>
           ))}
         </div>
@@ -56,7 +66,15 @@ export function RoomGallery({ slug }: { slug: string }) {
   );
 }
 
-function RoomCard({ room, bookHref }: { room: BookableRoom; bookHref: string }) {
+function RoomCard({
+  room,
+  photo,
+  bookHref,
+}: {
+  room: BookableRoom;
+  photo?: Photo;
+  bookHref: string;
+}) {
   return (
     <article
       onPointerMove={spotlightMove}
@@ -64,15 +82,21 @@ function RoomCard({ room, bookHref }: { room: BookableRoom; bookHref: string }) 
     >
       <div className="overflow-hidden">
         <div className="transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]">
-          {room.image ? (
+          {photo ? (
             <SmartImage
-              src={room.image}
-              alt={room.name}
+              src={photo.src}
+              alt={photo.alt}
               ratio="3/4"
               sizes="(min-width: 640px) 22rem, 80vw"
+              style={
+                photo.position ? { objectPosition: photo.position } : undefined
+              }
             />
           ) : (
-            <PlaceholderFrame ratio="3/4" label={`${room.name} — photo to come`} />
+            <PlaceholderFrame
+              ratio="3/4"
+              label={`${room.name} — photo to come`}
+            />
           )}
         </div>
       </div>

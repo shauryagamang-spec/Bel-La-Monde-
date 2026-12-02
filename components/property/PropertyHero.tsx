@@ -9,6 +9,7 @@ import { Container } from "@/components/primitives/Container";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { EASE_ENTRANCE } from "@/lib/motion";
 import type { HeroVariant, Property } from "@/content/properties";
+import { mediaFor, type Photo } from "@/content/propertyMedia";
 
 /**
  * The signature hero engine for Bellamonde property sites (NOT Riverside — that
@@ -23,7 +24,9 @@ import type { HeroVariant, Property } from "@/content/properties";
  *   type     · Oodles — typography is the subject, imagery the texture.
  *
  * Every media plate is a labelled SLOT: drop the real film/photo plates in and the
- * choreography already runs. Copy comes straight from content/properties.ts.
+ * choreography already runs. Copy comes straight from content/properties.ts; the
+ * plates come from content/propertyMedia.ts (`hero`, plus `heroNight` for the
+ * day→night scrub), falling back to `property.image`.
  */
 export function PropertyHero({
   property,
@@ -36,6 +39,8 @@ export function PropertyHero({
 }) {
   const ref = useRef<HTMLElement>(null);
   const reduced = usePrefersReducedMotion();
+  const media = mediaFor(property.slug);
+  const heroSrc = media?.hero?.src ?? property.image;
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start start", "end start"],
@@ -56,13 +61,28 @@ export function PropertyHero({
     >
       {/* ── Media layer (the signature mechanic) ──────────────────────────── */}
       {variant === "daynight" ? (
-        <DayNightMedia progress={scrollYProgress} reduced={reduced} />
+        <DayNightMedia
+          day={media?.hero}
+          night={media?.heroNight}
+          progress={scrollYProgress}
+          reduced={reduced}
+        />
       ) : variant === "seam" ? (
         <SeamMedia progress={scrollYProgress} reduced={reduced} />
       ) : variant === "type" ? (
-        <TypeMedia property={property} progress={scrollYProgress} reduced={reduced} />
+        <TypeMedia
+          property={property}
+          image={heroSrc}
+          progress={scrollYProgress}
+          reduced={reduced}
+        />
       ) : (
-        <DepthMedia property={property} progress={scrollYProgress} reduced={reduced} />
+        <DepthMedia
+          image={heroSrc}
+          alt={media?.hero?.alt}
+          progress={scrollYProgress}
+          reduced={reduced}
+        />
       )}
 
       {/* ── Legibility scrim (deepens on scroll) ──────────────────────────── */}
@@ -74,7 +94,12 @@ export function PropertyHero({
 
       {/* ── Content ───────────────────────────────────────────────────────── */}
       {variant === "type" ? (
-        <TypeContent property={property} wa={wa} style={contentStyle} />
+        <TypeContent
+          property={property}
+          image={heroSrc}
+          wa={wa}
+          style={contentStyle}
+        />
       ) : (
         <BottomContent property={property} wa={wa} style={contentStyle} />
       )}
@@ -132,10 +157,12 @@ function BottomContent({
 /* Typographic hero — type is the subject; content is centred and oversized. */
 function TypeContent({
   property,
+  image,
   wa,
   style,
 }: {
   property: Property;
+  image?: string;
   wa: string;
   style?: { y: MotionValue<number>; opacity: MotionValue<number> };
 }) {
@@ -146,13 +173,13 @@ function TypeContent({
           <MapPin className="size-3.5" />
           {property.location}
         </p>
-        {/* SLOT: swap the gradient for the property's video/photo — it shows
-            THROUGH the letterforms via background-clip:text. */}
+        {/* The property's photo shows THROUGH the letterforms via
+            background-clip:text (gradient until a photo is set). */}
         <h1
           className="mt-6 bg-clip-text font-display text-[clamp(3.5rem,15vw,12rem)] font-semibold uppercase leading-[0.82] tracking-[-0.03em] text-transparent"
           style={{
-            backgroundImage: property.image
-              ? `url(${property.image})`
+            backgroundImage: image
+              ? `url(${image})`
               : "linear-gradient(115deg,var(--color-brass-300),var(--color-forest-300) 45%,var(--color-brass) 80%)",
             backgroundSize: "cover",
             backgroundPosition: "center",
@@ -200,11 +227,13 @@ function HeroCtas({ wa }: { wa: string }) {
 /* depth · three planes drifting at different rates = real parallax           */
 /* -------------------------------------------------------------------------- */
 function DepthMedia({
-  property,
+  image,
+  alt,
   progress,
   reduced,
 }: {
-  property: Property;
+  image?: string;
+  alt?: string;
   progress: MotionValue<number>;
   reduced: boolean;
 }) {
@@ -221,11 +250,12 @@ function DepthMedia({
         style={reduced ? undefined : { y: bgY, scale: bgScale }}
         className="absolute inset-0 origin-center scale-110"
       >
-        {property.image ? (
+        {image ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={property.image}
-            alt=""
+            src={image}
+            alt={alt ?? ""}
+            fetchPriority="high"
             className="h-full w-full object-cover"
           />
         ) : (
@@ -257,7 +287,7 @@ function DepthMedia({
         <div className="h-full w-full bg-[radial-gradient(120%_80%_at_50%_120%,rgba(10,20,15,0.85),transparent_55%)]" />
       </motion.div>
 
-      {!property.image && (
+      {!image && (
         <span className="absolute left-1/2 top-1/2 z-[1] -translate-x-1/2 -translate-y-1/2 text-[0.58rem] uppercase tracking-[0.3em] text-ivory/20">
           Hero film / photo — to come
         </span>
@@ -270,9 +300,13 @@ function DepthMedia({
 /* daynight · Blu — one frame scrubbed from empty daylight lawn to lit night   */
 /* -------------------------------------------------------------------------- */
 function DayNightMedia({
+  day,
+  night,
   progress,
   reduced,
 }: {
+  day?: Photo;
+  night?: Photo;
   progress: MotionValue<number>;
   reduced: boolean;
 }) {
@@ -280,17 +314,45 @@ function DayNightMedia({
   const nightOpacity = useTransform(progress, [0, 0.55], [0, 1]);
   const bloom = useTransform(progress, [0.1, 0.72], [0, 0.9]);
   const lights = useTransform(progress, [0.3, 0.8], [0, 1]);
+  const plates = Boolean(day && night);
 
   return (
     <div className="absolute inset-0 z-0">
-      {/* Day plate. SLOT: empty daytime lawn / mandap frame. */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[#cdbfa0] via-[#8ea07f] to-[#4f6248]" />
-      {/* Night plate cross-fades in over the SAME frame. SLOT: lit celebration. */}
+      {/* Day plate: the empty daytime lawn / venue frame. */}
+      {day ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={day.src}
+          alt={day.alt}
+          fetchPriority="high"
+          className="absolute inset-0 h-full w-full object-cover"
+          style={day.position ? { objectPosition: day.position } : undefined}
+        />
+      ) : (
+        <div className="absolute inset-0 bg-gradient-to-b from-[#cdbfa0] via-[#8ea07f] to-[#4f6248]" />
+      )}
+      {/* Night plate cross-fades in over the SAME frame: the lit celebration. */}
       <motion.div
         aria-hidden
         style={reduced ? { opacity: 1 } : { opacity: nightOpacity }}
-        className="absolute inset-0 bg-gradient-to-b from-forest-900 via-[#241b13] to-forest-950"
-      />
+        className={
+          night
+            ? "absolute inset-0"
+            : "absolute inset-0 bg-gradient-to-b from-forest-900 via-[#241b13] to-forest-950"
+        }
+      >
+        {night && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={night.src}
+            alt=""
+            className="h-full w-full object-cover"
+            style={
+              night.position ? { objectPosition: night.position } : undefined
+            }
+          />
+        )}
+      </motion.div>
       <motion.div
         aria-hidden
         style={reduced ? { opacity: 0 } : { opacity: dayOpacity }}
@@ -304,23 +366,28 @@ function DayNightMedia({
       >
         <div className="h-full w-full bg-[radial-gradient(60%_45%_at_50%_78%,rgba(220,194,149,0.55),transparent_70%)]" />
       </motion.div>
-      {/* String-light bloom appearing with the evening. */}
-      <motion.div
-        aria-hidden
-        style={reduced ? { opacity: 0.9 } : { opacity: lights }}
-        className="absolute inset-x-0 top-[26%] flex justify-center gap-[3vw]"
-      >
-        {Array.from({ length: 9 }).map((_, i) => (
-          <span
-            key={i}
-            className="size-1.5 rounded-full bg-brass-300"
-            style={{ boxShadow: "0 0 12px 4px rgba(220,194,149,0.6)" }}
-          />
-        ))}
-      </motion.div>
-      <span className="absolute bottom-[18%] left-1/2 z-[1] -translate-x-1/2 text-[0.55rem] uppercase tracking-[0.3em] text-ivory/25">
-        Day → night scrub — plates to come
-      </span>
+      {/* Drawn string lights + slot label only stand in until real plates
+          exist — the night photo carries its own lights. */}
+      {!plates && (
+        <>
+          <motion.div
+            aria-hidden
+            style={reduced ? { opacity: 0.9 } : { opacity: lights }}
+            className="absolute inset-x-0 top-[26%] flex justify-center gap-[3vw]"
+          >
+            {Array.from({ length: 9 }).map((_, i) => (
+              <span
+                key={i}
+                className="size-1.5 rounded-full bg-brass-300"
+                style={{ boxShadow: "0 0 12px 4px rgba(220,194,149,0.6)" }}
+              />
+            ))}
+          </motion.div>
+          <span className="absolute bottom-[18%] left-1/2 z-[1] -translate-x-1/2 text-[0.55rem] uppercase tracking-[0.3em] text-ivory/25">
+            Day → night scrub — plates to come
+          </span>
+        </>
+      )}
     </div>
   );
 }
@@ -385,17 +452,34 @@ function SeamMedia({
 /* -------------------------------------------------------------------------- */
 function TypeMedia({
   property,
+  image,
   reduced,
 }: {
   property: Property;
+  image?: string;
   progress: MotionValue<number>;
   reduced: boolean;
 }) {
   const band = `${property.name} · `.repeat(6);
   return (
     <div className="absolute inset-0 z-0 overflow-hidden bg-forest-950">
-      {/* Texture wash. SLOT: replace with the property's photo/video texture. */}
-      <div className="absolute inset-0 bg-gradient-to-br from-forest-800 via-forest-900 to-forest-950" />
+      {/* Texture wash: the property's photo, held dim so the type stays the
+          subject (the same photo shows through the letterforms). */}
+      {image ? (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={image}
+            alt=""
+            aria-hidden
+            fetchPriority="high"
+            className="absolute inset-0 h-full w-full scale-105 object-cover opacity-30 blur-[2px]"
+          />
+          <div className="absolute inset-0 bg-gradient-to-br from-forest-900/60 via-forest-950/70 to-forest-950/90" />
+        </>
+      ) : (
+        <div className="absolute inset-0 bg-gradient-to-br from-forest-800 via-forest-900 to-forest-950" />
+      )}
       <div
         aria-hidden
         className="absolute inset-0 opacity-[0.05]"

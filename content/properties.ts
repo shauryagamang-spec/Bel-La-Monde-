@@ -19,7 +19,7 @@ export type Property = {
   type: string; // shown only when confirmed (empty for placeholders)
   tagline: string;
   href: string;
-  image?: string; // card/hero photo (Riverside only for now)
+  image?: string; // home-page card photo, 4:5 (/media/<slug>/card.jpg = the property's own photo)
   ready: boolean; // true = full site; false = placeholder page
   flagship?: boolean;
   heroVariant?: HeroVariant; // signature hero mechanic (defaults to "depth")
@@ -46,6 +46,7 @@ export const properties: Property[] = [
     type: "",
     tagline: "Opening soon on the Bellamonde collection.",
     href: "/blu",
+    image: "/media/blu/card.jpg", // the lawn after dark (OPERA DSC04705)
     ready: false,
     heroVariant: "daynight", // the day-to-night celebration scrub
   },
@@ -58,6 +59,7 @@ export const properties: Property[] = [
     type: "",
     tagline: "Opening soon on the Bellamonde collection.",
     href: "/nh8",
+    image: "/media/nh8/card.jpg", // the arrival court (PROPRTY SHOOT DSC02724)
     ready: false,
     heroVariant: "seam", // motorway ↔ courtyard, brass seam opens the calm side
   },
@@ -68,6 +70,7 @@ export const properties: Property[] = [
     type: "",
     tagline: "Opening soon on the Bellamonde collection.",
     href: "/cinderella-farms",
+    image: "/media/cinderella/card.jpg", // the glass hall at dusk (DSC03116)
     ready: false,
   },
   {
@@ -77,6 +80,7 @@ export const properties: Property[] = [
     type: "",
     tagline: "Opening soon on the Bellamonde collection.",
     href: "/bellanta",
+    image: "/media/bellanta/card.jpg", // the Oakwood lawn at dusk (DSC08777)
     ready: false,
   },
   {
@@ -86,6 +90,7 @@ export const properties: Property[] = [
     type: "",
     tagline: "Opening soon on the Bellamonde collection.",
     href: "/oodles",
+    image: "/media/oodles/card.jpg", // the Pamona ballroom (DSC06899)
     ready: false,
     heroVariant: "type", // typographic hero — type is the subject
   },

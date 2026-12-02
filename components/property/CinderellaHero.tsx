@@ -5,6 +5,7 @@ import { animate, stagger } from "motion/react";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { EASE_ENTRANCE } from "@/lib/motion";
 import type { Property } from "@/content/properties";
+import { mediaFor } from "@/content/propertyMedia";
 
 /**
  * CINDERELLA FARMS — "capsule" preloader → rounded hero reveal.
@@ -19,7 +20,7 @@ import type { Property } from "@/content/properties";
  * transform/filter `.route-enter` stacking context (it would otherwise sit under
  * the nav). The global brass Preloader is skipped on /cinderella-farms.
  *
- * SLOT: `HERO_IMG` is a licensed placeholder — swap for real estate photography.
+ * The backdrop is the estate's own photograph (content/propertyMedia.ts).
  */
 const OUT = EASE_ENTRANCE; // [0.16, 1, 0.3, 1]
 const INOUT = [0.83, 0, 0.17, 1] as [number, number, number, number];
@@ -31,8 +32,7 @@ const FOOTER = [
   "Cinderella Farms — a private walled",
   "estate in Chandbagh, New Delhi.",
 ];
-const HERO_IMG =
-  "https://images.pexels.com/photos/1144176/pexels-photo-1144176.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1920&h=1280";
+const HERO = mediaFor("cinderella-farms")?.hero;
 
 export function CinderellaHero({ property }: { property: Property }) {
   const reduced = usePrefersReducedMotion();
@@ -124,7 +124,15 @@ export function CinderellaHero({ property }: { property: Property }) {
   return (
     <section className="ch-root ch-hero" data-intro={running ? "run" : "done"}>
       <div className="ch-shell">
-        <div className="ch-bg" style={{ backgroundImage: `url(${HERO_IMG})` }} />
+        <div
+          className="ch-bg"
+          role={HERO ? "img" : undefined}
+          aria-label={HERO?.alt}
+          style={{
+            backgroundImage: HERO ? `url(${HERO.src})` : undefined,
+            backgroundPosition: HERO?.position,
+          }}
+        />
         {!reduced && (
           // eslint-disable-next-line jsx-a11y/media-has-caption
           <video
