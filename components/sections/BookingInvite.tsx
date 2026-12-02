@@ -5,6 +5,7 @@ import { AnimatedHeading } from "@/components/primitives/AnimatedHeading";
 import { Reveal } from "@/components/primitives/Reveal";
 import { BookingPanel } from "@/components/booking/BookingPanel";
 import { ParallaxImage } from "@/components/media/ParallaxImage";
+import { riversideMedia } from "@/content/riversideMedia";
 
 /** Honest reasons to book straight with the resort (no fabricated rates/policies). */
 const perks = [
@@ -24,7 +25,12 @@ export function BookingInvite() {
       {/* Atmosphere — a parallax forest-river photo, darkened for legibility,
           with a warm concierge glow behind the panel. */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-        <ParallaxImage src="https://images.pexels.com/photos/34676607/pexels-photo-34676607.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1600&h=1066" />
+        <ParallaxImage
+          src={
+            riversideMedia.bookingBand?.src ??
+            "https://images.pexels.com/photos/34676607/pexels-photo-34676607.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1600&h=1066"
+          }
+        />
         {/* Light scrim — only as dark as the text (left) needs; the photo stays
             bright across the middle/right. */}
         <div className="absolute inset-0 bg-gradient-to-r from-forest-950/78 via-forest-950/42 to-forest-950/22" />

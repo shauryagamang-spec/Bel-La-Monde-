@@ -10,9 +10,11 @@ import { Reveal } from "@/components/primitives/Reveal";
 import { spotlightMove } from "@/components/primitives/SpotlightLink";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { activities } from "@/content/activities";
+import { riversideMedia } from "@/content/riversideMedia";
 
-/** Pexels free-licence stock standing in for the resort's own activity shoot. */
-const photo: Record<string, string> = {
+/** Pexels free-licence stock, used only where content/riversideMedia.ts has no
+ *  real photo of that activity yet. */
+const stock: Record<string, string> = {
   safari:
     "https://images.pexels.com/photos/247385/pexels-photo-247385.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=800&h=600",
   "river-rafting":
@@ -22,6 +24,12 @@ const photo: Record<string, string> = {
   cycling:
     "https://images.pexels.com/photos/12328608/pexels-photo-12328608.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=800&h=600",
 };
+
+/** The real photo of an activity when there is one, else the stock stand-in. */
+function photoFor(slug: string): { src: string; alt?: string } {
+  const real = riversideMedia.activities[slug];
+  return real ? { src: real.src, alt: real.alt } : { src: stock[slug] };
+}
 
 // Deterministic scatter (no Math.random → no hydration mismatch). Tiles fly in
 // from these offsets and assemble into the card when it scrolls into view.
@@ -171,8 +179,8 @@ export function HotelActivities() {
                   >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
-                          src={photo[a.slug]}
-                          alt={a.name}
+                          src={photoFor(a.slug).src}
+                          alt={photoFor(a.slug).alt ?? a.name}
                           draggable={false}
                           loading="lazy"
                           decoding="async"

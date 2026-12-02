@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useTransform } from "motion/react";
 import { Container } from "@/components/primitives/Container";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { riversideMedia } from "@/content/riversideMedia";
 
 const clamp = (v: number, min = 0, max = 1) => Math.min(Math.max(v, min), max);
 
@@ -138,7 +139,10 @@ export function ScrollExpandHero({
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="https://images.pexels.com/photos/5868172/pexels-photo-5868172.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1280&h=853"
+              src={
+                riversideMedia.heroBackdrop?.src ??
+                "https://images.pexels.com/photos/5868172/pexels-photo-5868172.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1280&h=853"
+              }
               alt=""
               aria-hidden
               decoding="async"

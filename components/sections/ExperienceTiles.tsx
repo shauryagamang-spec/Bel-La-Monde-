@@ -5,22 +5,26 @@ import { Section } from "@/components/primitives/Section";
 import { SectionHeading } from "@/components/primitives/SectionHeading";
 import { Reveal } from "@/components/primitives/Reveal";
 import { PlaceholderFrame } from "@/components/media/PlaceholderFrame";
+import { SmartImage } from "@/components/media/SmartImage";
+import { riversideMedia, type TileKey } from "@/content/riversideMedia";
 import { cn } from "@/lib/utils";
 
 type Tile = {
+  key: TileKey;
   label: string;
   href: string;
   note: string;
   ratio: string;
   span: string;
+  sizes: string;
 };
 
 const tiles: Tile[] = [
-  { label: "Stays", href: "/stays", note: "Five rooms, one river", ratio: "16/10", span: "lg:col-span-8" },
-  { label: "Weddings", href: "/weddings", note: "The river for a backdrop", ratio: "4/5", span: "lg:col-span-4" },
-  { label: "Safari", href: "/experiences/safari", note: "Into Corbett at dawn", ratio: "4/3", span: "lg:col-span-4" },
-  { label: "Dining", href: "/experiences/dining", note: "Long riverside meals", ratio: "4/3", span: "lg:col-span-4" },
-  { label: "Corporate", href: "/corporate", note: "Offsites that don't feel like work", ratio: "4/3", span: "lg:col-span-4" },
+  { key: "stays", label: "Stays", href: "/stays", note: "Five rooms, one river", ratio: "16/10", span: "lg:col-span-8", sizes: "(min-width: 1024px) 66vw, 100vw" },
+  { key: "weddings", label: "Weddings", href: "/weddings", note: "The river for a backdrop", ratio: "4/5", span: "lg:col-span-4", sizes: "(min-width: 1024px) 33vw, 100vw" },
+  { key: "safari", label: "Safari", href: "/experiences/safari", note: "Into Corbett at dawn", ratio: "4/3", span: "lg:col-span-4", sizes: "(min-width: 1024px) 33vw, 100vw" },
+  { key: "dining", label: "Dining", href: "/experiences/dining", note: "Long riverside meals", ratio: "4/3", span: "lg:col-span-4", sizes: "(min-width: 1024px) 33vw, 100vw" },
+  { key: "corporate", label: "Corporate", href: "/corporate", note: "Offsites that don't feel like work", ratio: "4/3", span: "lg:col-span-4", sizes: "(min-width: 1024px) 33vw, 100vw" },
 ];
 
 export function ExperienceTiles() {
@@ -40,7 +44,16 @@ export function ExperienceTiles() {
                 className="relative block overflow-hidden rounded-sm"
               >
                 <div className="transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]">
-                  <PlaceholderFrame ratio={tile.ratio} bare />
+                  {riversideMedia.tiles[tile.key] ? (
+                    <SmartImage
+                      src={riversideMedia.tiles[tile.key]!.src}
+                      alt={riversideMedia.tiles[tile.key]!.alt}
+                      ratio={tile.ratio}
+                      sizes={tile.sizes}
+                    />
+                  ) : (
+                    <PlaceholderFrame ratio={tile.ratio} bare />
+                  )}
                 </div>
                 <div
                   aria-hidden

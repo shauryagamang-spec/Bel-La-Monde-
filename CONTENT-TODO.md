@@ -30,11 +30,11 @@ Highlighted: Jim Corbett Safari, River Rafting, Zipline, Cycling. Copy is fact-s
 
 ## Imagery / video
 - [ ] **Hero video** — drone-over-Kosi at golden hour → `public/media/hero.mp4` (+ `hero-poster.jpg`). Placeholder is a CSS gradient.
-- [ ] **Activity photos** — drop paths into each item's `image` field in `content/activities.ts` (slots are sized; zero layout shift on swap). The homepage **HotelActivities** card currently uses Pexels free-licence stock (safari/deer #247385, rafting #31758766, zipline #1090551, cycling #12328608); replace with the resort's own/licensed photos in `components/sections/HotelActivities.tsx`.
-- [ ] **Wildlife reveal (homepage `WildlifeReveal`)** — currently using **Pexels free-licence stock** (tiger #145939, elephant #5373904) as interim, wired in `app/page.tsx`. Replace with the resort's OWN tiger/elephant shoot (or other licensed photos): drop files in `public/media/wildlife/` and point the `before.src` / `after.src` at them. **Do NOT use Pinterest/un-licensed images** (copyright).
-- [ ] **Book Direct band parallax background (`BookingInvite`)** — using **Pexels free-licence stock** (misty forest + river bend, #34676607) behind a dark overlay. Swap for a real Kosi-river / property photo by changing the `ParallaxImage src` in `components/sections/BookingInvite.tsx`.
-- [ ] **Rooms marquee parallax backdrop (`RoomsCarousel`)** — Pexels free-licence stock (golden-hour river + forest, #1144176) drifting behind the room cards. Swap for a real property/river photo via the `ParallaxImage src` in `components/sections/RoomsCarousel.tsx`.
-- [ ] **Hero ambient backdrop (`ScrollExpandHero`)** — Pexels free-licence stock (dark foggy forest, #5868172) drifting behind the expanding video card, heavily darkened. Swap for a real Kosi/jungle photo via the `<img src>` in `components/sections/ScrollExpandHero.tsx`.
+- [ ] **Activity photos (Riverside `HotelActivities`)** — River Rafting, Zipline and Cycling now use the resort's own images (2 Dec 2026, via `content/riversideMedia.ts`). **Jim Corbett Safari is still Pexels stock** (#247385): no safari drive exists in the Drive library or the G:\Bellamond Edit shoot. [CONFIRM] the rafting card says "white water for the bold" but the only rafting photos show a calm paddle.
+- [ ] **Wildlife reveal (`WildlifeReveal`)** — still **Pexels free-licence stock** (tiger #145939, elephant #5373904): neither the Drive library nor the G:\Bellamond Edit footage has a real tiger or elephant (the reels' elephants have no raw source and carry the logo). Needs the resort's own wildlife shoot or licensed photos; set them in `content/riversideMedia.ts` (`wildlife`).
+- [x] **Book Direct band parallax background (`BookingInvite`)** — real: a drone frame looking down the Kosi past the resort grounds (G:\Bellamond Edit\Drone, 2 Dec 2026).
+- [x] **Rooms marquee parallax backdrop (`RoomsCarousel`)** — real: a drone frame of sunset over the Dhikuli hills and the Kosi.
+- [x] **Hero ambient backdrop (`ScrollExpandHero`)** — real: a blue-hour drone frame of the Corbett ridges and the Kosi riverbed.
 - [ ] All other photography is placeholder pending the shoot (image manifest added in Phase 7).
 
 ## Pending later phases
@@ -51,7 +51,7 @@ These sections were scaffolded with placeholder content; replace with real mater
 - [ ] **`CorporateRetreats`** — real offsite photo + confirm copy; links to `/corporate`.
 - [ ] **`InstagramUGC`** — connect the real Instagram feed / approved UGC (currently placeholder tiles); CTA already points at the real handle.
 - [ ] **`Faqs`** — verify every answer; items marked `[confirm]` need real specifics (safari timings, pool details, policies).
-- [ ] **`ExperienceCategories`** — 8 category cards (Stay, Dining, Spa, Pool, Weekend Getaways, Corporate, Weddings, Events) use branded placeholders + icons. Drop a real photo behind each (swap the gradient div for an `<img>`) to activate the hover image-zoom.
+- [ ] **`ExperienceCategories`** — 7 of 8 cards now show the resort's own photos (Drive library, 2 Dec 2026); **Spa** keeps its branded placeholder (no spa photo on Drive). `ExperienceTiles` (5) and the `InstagramUGC` wall (6) are real photos too. All Riverside picks + their Drive/G: sources: `content/riversideMedia.ts`.
 
 ## Bellamonde group — other properties (`content/properties.ts`)
 Site is now a group portfolio: `/` is the Bellamonde group home, Riverside moved to `/riverside`. The five new properties (`/blu`, `/nh8`, `/cinderella-farms`, `/bellanta`, `/oodles`) now render the **full conversion template** (`components/property/PropertyTemplate.tsx`) with animation built in — hero, booking, horizontal room gallery, experiences, pinned "walk through the place", dining, offers, events, getting-there, story, gallery, contact. Everything visible is a labelled placeholder; send the copy + media and it becomes a real page (no fabrication until then):

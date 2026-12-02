@@ -17,6 +17,7 @@ import { SmartImage } from "@/components/media/SmartImage";
 import { PlaceholderFrame } from "@/components/media/PlaceholderFrame";
 import { ParallaxImage } from "@/components/media/ParallaxImage";
 import { rooms, type Room } from "@/content/rooms";
+import { riversideMedia } from "@/content/riversideMedia";
 
 function amenityIcon(label: string) {
   const l = label.toLowerCase();
@@ -91,7 +92,12 @@ export function RoomsCarousel() {
           aria-hidden
           className="pointer-events-none absolute inset-0 overflow-clip"
         >
-          <ParallaxImage src="https://images.pexels.com/photos/1144176/pexels-photo-1144176.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1600&h=1066" />
+          <ParallaxImage
+            src={
+              riversideMedia.roomsBackdrop?.src ??
+              "https://images.pexels.com/photos/1144176/pexels-photo-1144176.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1600&h=1066"
+            }
+          />
           <div className="absolute inset-0 bg-forest-950/35" />
           <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-ivory to-transparent" />
           <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-ivory to-transparent" />

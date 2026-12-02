@@ -15,25 +15,29 @@ import { Container } from "@/components/primitives/Container";
 import { AnimatedHeading } from "@/components/primitives/AnimatedHeading";
 import { Reveal } from "@/components/primitives/Reveal";
 import { SpotlightLink } from "@/components/primitives/SpotlightLink";
+import Image from "next/image";
+import { riversideMedia } from "@/content/riversideMedia";
 
 type Category = {
+  /** Key into riversideMedia.categories for the card's photo. */
+  key: string;
   title: string;
   desc: string;
   href: string;
   icon: typeof Bed;
 };
 
-// Visual category cards. Branded placeholders for now — drop a real photo into
-// each (an <img> behind the overlay) and the hover image-zoom activates too.
+// Visual category cards. Each shows its real photo from
+// content/riversideMedia.ts (with the hover zoom), or a branded placeholder.
 const categories: Category[] = [
-  { title: "Stay", desc: "Five rooms on the bank, from cottages to private-pool suites.", href: "/stays", icon: Bed },
-  { title: "Dining", desc: "Long riverside meals from a kitchen that follows the season.", href: "/experiences/dining", icon: UtensilsCrossed },
-  { title: "Spa", desc: "Slow mornings and unhurried treatments by the water.", href: "/experiences", icon: Flower2 },
-  { title: "Swimming Pool", desc: "Pools above the Kosi, the river just beyond.", href: "/stays", icon: Waves },
-  { title: "Weekend Getaways", desc: "Two nights on the river — an easy escape from the city.", href: "/offers", icon: CalendarDays },
-  { title: "Corporate Retreats", desc: "Offsites that don't feel like work.", href: "/corporate", icon: Briefcase },
-  { title: "Destination Weddings", desc: "The lawn, the lights, and the river behind the mandap.", href: "/weddings", icon: Heart },
-  { title: "Events", desc: "Celebrations big and small, under the open sky.", href: "/weddings", icon: Sparkles },
+  { key: "stay", title: "Stay", desc: "Five rooms on the bank, from cottages to private-pool suites.", href: "/stays", icon: Bed },
+  { key: "dining", title: "Dining", desc: "Long riverside meals from a kitchen that follows the season.", href: "/experiences/dining", icon: UtensilsCrossed },
+  { key: "spa", title: "Spa", desc: "Slow mornings and unhurried treatments by the water.", href: "/experiences", icon: Flower2 },
+  { key: "swimming-pool", title: "Swimming Pool", desc: "Pools above the Kosi, the river just beyond.", href: "/stays", icon: Waves },
+  { key: "weekend-getaways", title: "Weekend Getaways", desc: "Two nights on the river — an easy escape from the city.", href: "/offers", icon: CalendarDays },
+  { key: "corporate-retreats", title: "Corporate Retreats", desc: "Offsites that don't feel like work.", href: "/corporate", icon: Briefcase },
+  { key: "destination-weddings", title: "Destination Weddings", desc: "The lawn, the lights, and the river behind the mandap.", href: "/weddings", icon: Heart },
+  { key: "events", title: "Events", desc: "Celebrations big and small, under the open sky.", href: "/weddings", icon: Sparkles },
 ];
 
 /**
@@ -106,6 +110,7 @@ function CategoryCard({
   duplicate?: boolean;
 }) {
   const Icon = category.icon;
+  const photo = riversideMedia.categories[category.key];
   return (
     <li className="mr-4 shrink-0" aria-hidden={duplicate || undefined}>
       <SpotlightLink
@@ -113,8 +118,19 @@ function CategoryCard({
         tabIndex={duplicate ? -1 : undefined}
         className="group relative block h-[16rem] w-[13rem] overflow-hidden rounded-xl ring-1 ring-ink/10 transition-shadow duration-300 hover:shadow-panel sm:h-[18rem] sm:w-[14.5rem]"
       >
-        {/* Branded placeholder photo (swap for an <img> to get hover zoom). */}
-        <div className="absolute inset-0 bg-gradient-to-br from-forest-600 via-forest-900 to-forest-950 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105" />
+        {/* The category's real photo (hover zoom), or a branded placeholder. */}
+        {photo ? (
+          <Image
+            src={photo.src}
+            alt={duplicate ? "" : photo.alt}
+            fill
+            sizes="15rem"
+            className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
+            style={photo.position ? { objectPosition: photo.position } : undefined}
+          />
+        ) : (
+          <div className="absolute inset-0 bg-gradient-to-br from-forest-600 via-forest-900 to-forest-950 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105" />
+        )}
         <div
           aria-hidden
           className="absolute inset-0 bg-gradient-to-t from-forest-950/85 via-forest-950/20 to-transparent opacity-70 transition-opacity duration-500 group-hover:opacity-100"

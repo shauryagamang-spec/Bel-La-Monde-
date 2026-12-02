@@ -2,9 +2,12 @@ import { Section } from "@/components/primitives/Section";
 import { Container } from "@/components/primitives/Container";
 import { SectionHeading } from "@/components/primitives/SectionHeading";
 import { PlaceholderFrame } from "@/components/media/PlaceholderFrame";
+import { SmartImage } from "@/components/media/SmartImage";
+import { riversideMedia } from "@/content/riversideMedia";
 import { site } from "@/content/site";
 
-/** Instagram / UGC wall — placeholder tiles until the real feed is connected. */
+/** Instagram / UGC wall — the resort's own photos (content/riversideMedia.ts)
+ *  until the real feed is connected; placeholders for any empty tile. */
 export function InstagramUGC() {
   return (
     <Section className="bg-ivory">
@@ -12,15 +15,32 @@ export function InstagramUGC() {
         <SectionHeading
           eyebrow="@bellamonderiverside"
           title="Tagged on the river."
-          intro="Real moments from real guests — the feed fills in once we connect it."
+          intro={
+            riversideMedia.instagram.length
+              ? "Moments on the river — guests' own tagged posts fill in once we connect the feed."
+              : "Real moments from real guests — the feed fills in once we connect it."
+          }
           align="center"
         />
         <div className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="overflow-hidden rounded-lg">
-              <PlaceholderFrame ratio="1/1" bare />
-            </div>
-          ))}
+          {Array.from({ length: 6 }).map((_, i) => {
+            const photo = riversideMedia.instagram[i];
+            return (
+              <div key={photo?.src ?? i} className="overflow-hidden rounded-lg">
+                {photo ? (
+                  <SmartImage
+                    src={photo.src}
+                    alt={photo.alt}
+                    ratio="1/1"
+                    sizes="(min-width: 1024px) 16vw, (min-width: 640px) 33vw, 50vw"
+                    hover
+                  />
+                ) : (
+                  <PlaceholderFrame ratio="1/1" bare />
+                )}
+              </div>
+            );
+          })}
         </div>
         <div className="mt-10 flex justify-center">
           <a
