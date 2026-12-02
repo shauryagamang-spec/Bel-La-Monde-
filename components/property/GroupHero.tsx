@@ -1,8 +1,9 @@
 "use client";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { animate, stagger } from "motion/react";
+import { Volume2, VolumeX } from "lucide-react";
 import { Container } from "@/components/primitives/Container";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { EASE_ENTRANCE } from "@/lib/motion";
@@ -34,9 +35,28 @@ const EASE_IN = [0.55, 0, 0.85, 0] as [number, number, number, number];
 const SUB =
   "A family of luxury resorts — riversides, retreats and celebration venues across North India.";
 
+// ?v= busts browser/CDN caches when the film is re-cut — bump it with each new
+// encode (v4: 7.0–151.3 s with sound; v2 was the full film from 0 s).
+const HERO_VIDEO = "/media/group-hero.mp4?v=4";
+const HERO_POSTER = "/media/group-hero-poster.jpg?v=4";
+
 export function GroupHero() {
   const reduced = usePrefersReducedMotion();
   const [done, setDone] = useState(false);
+  // The film autoplays muted (browsers block autoplay with sound); the visitor
+  // turns the soundtrack on with the toggle — a click is the gesture that lets
+  // audio play.
+  const [muted, setMuted] = useState(true);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  const toggleSound = () => {
+    const v = videoRef.current;
+    if (!v) return;
+    const next = !v.muted;
+    v.muted = next;
+    if (!next && v.paused) v.play().catch(() => {});
+    setMuted(next);
+  };
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => setMounted(true), []);
@@ -123,19 +143,38 @@ export function GroupHero() {
 
   return (
     <section className="relative min-h-[100svh] overflow-hidden bg-forest-950 text-ivory">
-      {/* ── Backdrop (revealed by the peel). SLOT: swap for a group moodfilm. ── */}
+      {/* ── Backdrop (revealed by the peel): the group film, looping muted.
+          Web cut of Longvid\BellamondeHotels.mp4, 7.0–151.3 s — skips the logo
+          intro and the end card so no burned-in titles sit under the hero copy.
+          Reduced motion gets the poster frame as a still. ── */}
       <div className="absolute inset-0 z-0">
         <div
           className="gh-bg absolute inset-0 origin-center"
           style={hidden ? { transform: "scale(1.15)" } : undefined}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="https://images.pexels.com/photos/34676607/pexels-photo-34676607.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1920&h=1280"
-            alt=""
-            decoding="async"
-            className="h-full w-full object-cover"
-          />
+          {reduced ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={HERO_POSTER}
+              alt=""
+              decoding="async"
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <video
+              ref={videoRef}
+              className="h-full w-full object-cover"
+              autoPlay
+              muted={muted}
+              loop
+              playsInline
+              preload="auto"
+              poster={HERO_POSTER}
+              aria-hidden="true"
+            >
+              <source src={HERO_VIDEO} type="video/mp4" />
+            </video>
+          )}
         </div>
         <div
           aria-hidden
@@ -174,6 +213,36 @@ export function GroupHero() {
           Six destinations
         </span>
       </div>
+
+      {/* ── Sound toggle — fades in with the hero copy. Desktop: a labelled
+          pill bottom-left on the nav's left edge. Phones: an icon button
+          level with the WhatsApp bubble (bottom-24, 56px), above the fixed
+          "Check availability" bar. ── */}
+      {!reduced && (
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-20 pb-[100px] transition-opacity duration-700 md:pb-8"
+          style={hidden ? { opacity: 0 } : undefined}
+        >
+          <Container>
+            <button
+              type="button"
+              onClick={toggleSound}
+              aria-pressed={!muted}
+              aria-label={muted ? "Turn the film's sound on" : "Turn the film's sound off"}
+              className="pointer-events-auto inline-flex size-12 items-center justify-center gap-2.5 rounded-full border border-ivory/25 bg-forest-950/35 text-[0.62rem] font-semibold uppercase tracking-[0.24em] text-ivory/85 backdrop-blur-sm transition-colors hover:border-brass hover:text-brass-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass md:size-auto md:px-4 md:py-2.5"
+            >
+              {muted ? (
+                <VolumeX className="size-5 md:size-4" strokeWidth={1.6} aria-hidden />
+              ) : (
+                <Volume2 className="size-5 md:size-4" strokeWidth={1.6} aria-hidden />
+              )}
+              <span className="hidden md:inline">
+                {muted ? "Sound on" : "Sound off"}
+              </span>
+            </button>
+          </Container>
+        </div>
+      )}
 
       {/* ── The cream curtain, PORTALLED to <body> to clear route-enter's
           stacking context. Unmounts when the intro finishes. ── */}
