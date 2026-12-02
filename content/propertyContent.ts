@@ -161,7 +161,7 @@ export const propertyContent: Record<string, PropertyContent> = {
         { icon: Clock, title: "24×7 front desk", note: "arrive any hour" },
         human,
       ],
-      image: IMG.forest,
+      image: "/media/nh8/booking-room.webp",
     },
     trust: [
       { value: "4.7", label: "Guest rating", stars: true },

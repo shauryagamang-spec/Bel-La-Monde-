@@ -40,6 +40,8 @@ export type BookableRoom = {
   features: string[];
   blurb: string;
   plans: RatePlan[];
+  /** Real photo (public/media); a placeholder frame renders when absent. */
+  image?: string;
 };
 
 const DIRECT_NOTE =
@@ -203,6 +205,7 @@ export const bookingCatalog: Record<string, BookableRoom[]> = {
       blurb:
         "A refined retreat with elegant interiors, warm wooden finishes and a large window — some rooms look over the pool.",
       plans: plans(8500),
+      image: "/media/nh8/room-deluxe.webp",
     },
     {
       slug: "premium-room",
@@ -226,6 +229,7 @@ export const bookingCatalog: Record<string, BookableRoom[]> = {
       blurb:
         "A modern, spacious retreat with neutral décor, ambient lighting, rich wooden flooring and a 65-inch TV.",
       plans: plans(10500),
+      image: "/media/nh8/room-premium.webp",
     },
     {
       slug: "junior-suite",
@@ -248,6 +252,7 @@ export const bookingCatalog: Record<string, BookableRoom[]> = {
       blurb:
         "A separate living area, abundant natural light and pool views, with a marble-finished bathroom, bathtub and glass-enclosed shower.",
       plans: plans(14500),
+      image: "/media/nh8/room-junior-suite.webp",
     },
   ],
 
