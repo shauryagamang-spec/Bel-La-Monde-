@@ -22,6 +22,7 @@ import { SmartImage } from "@/components/media/SmartImage";
 import { PropertyHero } from "@/components/property/PropertyHero";
 import { CinderellaHero } from "@/components/property/CinderellaHero";
 import { Nh8Hero } from "@/components/property/Nh8Hero";
+import { Nh8DecorFilm } from "@/components/property/Nh8DecorFilm";
 import { PropertyBookingBand } from "@/components/property/PropertyBookingBand";
 import { PropertyTrustBar } from "@/components/property/PropertyTrustBar";
 import { RoomGallery } from "@/components/property/RoomGallery";
@@ -75,6 +76,8 @@ export function PropertyTemplate({ slug }: { slug: string }) {
       {/* Proof strip within one scroll of the hero's claim (claim → proof →
           claim); the booking ask comes after the proof has landed. */}
       <PropertyTrustBar slug={property.slug} />
+      {/* NH-8: slow-motion lobby film, the decor moment after the arrival. */}
+      {property.slug === "nh8" && <Nh8DecorFilm />}
       <PropertyBookingBand property={property} />
       <RoomGallery slug={property.slug} />
       <Experiences />
