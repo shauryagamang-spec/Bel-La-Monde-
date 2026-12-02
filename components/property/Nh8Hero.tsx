@@ -35,12 +35,16 @@ const HEADLINE = [
 // Five arrival moments, in the order a guest lives them: the gate, the key,
 // the evening (centre plate, becomes the full-bleed backdrop), the ballroom,
 // and the room where the bags finally go down. Photos: NH-8 shoot, graded warm.
-const PLATES: ({ img: string } | { grad: string })[] = [
+// The centre plate carries the decor film (Orchid Hall wedding, dusk to night:
+// chandelier, mandap, aisle, arch, courtyard, fountain) with its first frame as
+// the poster, so the intro shows a still and the backdrop comes alive once open.
+const PLATES: ({ img: string; video?: string } | { grad: string })[] = [
   { img: "/media/nh8/hero-arrival-facade.webp" },
   { img: "/media/nh8/hero-checkin.webp" },
   {
     // Centre plate: becomes the hero backdrop.
-    img: "/media/nh8/hero-estate-night.webp",
+    img: "/media/nh8/nh8-decor-hero-poster.webp",
+    video: "/media/nh8/nh8-decor-hero.mp4",
   },
   { img: "/media/nh8/hero-ballroom.webp" },
   { img: "/media/nh8/hero-room.webp" },
@@ -185,7 +189,18 @@ export function Nh8Hero({ property, wa }: { property: Property; wa: string }) {
             i === 2 ? "z-[1]" : "z-0"
           }`}
         >
-          {"img" in p ? (
+          {"img" in p && p.video && !reduced ? (
+            <video
+              src={p.video}
+              poster={p.img}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              className="h-full w-full object-cover"
+            />
+          ) : "img" in p ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={p.img}
