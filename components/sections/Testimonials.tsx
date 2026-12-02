@@ -1,8 +1,5 @@
-"use client";
-import { Fragment } from "react";
-import { motion } from "motion/react";
+import { Fragment, type CSSProperties } from "react";
 import { Container } from "@/components/primitives/Container";
-import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { testimonials, type Testimonial } from "@/content/testimonials";
 
 const col1 = testimonials.slice(0, 2);
@@ -19,27 +16,26 @@ function initials(name: string) {
     .toUpperCase();
 }
 
+/**
+ * One drifting column. Pure CSS animation (.testi-marquee) — no JS per frame,
+ * pauses when the compositor scrolls it off-screen, and the global
+ * reduced-motion rule freezes it. Items carry their own bottom margin (not ul
+ * gap) so translateY(-50%) is exactly one copy — a seamless loop.
+ */
 function Column({
   list,
   duration,
-  reduced,
   className,
 }: {
   list: Testimonial[];
   duration: number;
-  reduced: boolean;
   className?: string;
 }) {
   return (
     <div className={className}>
-      <motion.ul
-        animate={reduced ? undefined : { translateY: "-50%" }}
-        transition={
-          reduced
-            ? undefined
-            : { duration, repeat: Infinity, ease: "linear", repeatType: "loop" }
-        }
-        className="m-0 flex list-none flex-col gap-6 p-0"
+      <ul
+        style={{ "--testi-duration": `${duration}s` } as CSSProperties}
+        className="testi-marquee m-0 flex list-none flex-col p-0"
       >
         {[0, 1].map((dup) => (
           <Fragment key={dup}>
@@ -47,7 +43,7 @@ function Column({
               <li
                 key={`${dup}-${i}`}
                 aria-hidden={dup === 1}
-                className="w-full max-w-xs rounded-2xl border border-ink/10 bg-ivory-soft p-8 shadow-soft transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1.5"
+                className="mb-6 w-full max-w-xs rounded-2xl border border-ink/10 bg-ivory-soft p-8 shadow-soft transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1.5"
               >
                 <blockquote className="m-0">
                   <p className="leading-relaxed text-ink-muted">{t.quote}</p>
@@ -71,14 +67,13 @@ function Column({
             ))}
           </Fragment>
         ))}
-      </motion.ul>
+      </ul>
     </div>
   );
 }
 
 /** Guest-words band — three vertical marquee columns of testimonial cards. */
 export function Testimonials() {
-  const reduced = usePrefersReducedMotion();
   return (
     <section
       aria-labelledby="testimonials-heading"
@@ -107,9 +102,9 @@ export function Testimonials() {
         role="region"
         aria-label="Guest testimonials"
       >
-        <Column list={col1} duration={22} reduced={reduced} />
-        <Column list={col2} duration={28} reduced={reduced} className="hidden md:block" />
-        <Column list={col3} duration={25} reduced={reduced} className="hidden lg:block" />
+        <Column list={col1} duration={38} />
+        <Column list={col2} duration={48} className="hidden md:block" />
+        <Column list={col3} duration={43} className="hidden lg:block" />
       </div>
     </section>
   );

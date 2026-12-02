@@ -1,4 +1,5 @@
 "use client";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 /**
@@ -6,11 +7,31 @@ import { useEffect, useState } from "react";
  * in, a brass line draws beneath it, then the panel lifts to reveal the hero.
  * Timer-driven so it always dismisses (even with throttled rAF), and the CSS
  * carries a 4s safety fade so it never traps content if JS stalls.
+ *
+ * Skipped on routes that run their own bespoke intro — the group home ("/",
+ * horizon-peel) and Cinderella Farms (capsule preloader) — so two loaders never
+ * stack.
  */
+const OWN_INTRO = new Set(["/", "/cinderella-farms", "/nh8"]);
+
+// The preloader belongs to the FIRST (hard) load only. It lives in the
+// persistent root layout, so without this flag a client-side navigation off a
+// bespoke-intro route would re-fire the effect — replaying the loader (or
+// silently freezing scroll for ~2.6s) over an in-app navigation.
+let playedThisLoad = false;
+
 export function Preloader() {
+  const pathname = usePathname();
+  const skip = OWN_INTRO.has(pathname);
   const [state, setState] = useState<"in" | "out" | "done">("in");
 
   useEffect(() => {
+    if (playedThisLoad || skip) {
+      playedThisLoad = true; // a skipped first route still consumes the slot
+      setState("done");
+      return;
+    }
+    playedThisLoad = true;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const outAt = reduce ? 450 : 1750;
     const doneAt = outAt + 900;
@@ -35,9 +56,9 @@ export function Preloader() {
       clearTimeout(t2);
       document.documentElement.style.overflow = "";
     };
-  }, []);
+  }, [skip]);
 
-  if (state === "done") return null;
+  if (skip || state === "done") return null;
 
   return (
     <div className="preloader" data-state={state} aria-hidden="true">

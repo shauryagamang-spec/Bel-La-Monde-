@@ -12,6 +12,7 @@ import { Section } from "@/components/primitives/Section";
 import { Container } from "@/components/primitives/Container";
 import { AnimatedHeading } from "@/components/primitives/AnimatedHeading";
 import { Reveal } from "@/components/primitives/Reveal";
+import { SpotlightLink } from "@/components/primitives/SpotlightLink";
 import { SmartImage } from "@/components/media/SmartImage";
 import { PlaceholderFrame } from "@/components/media/PlaceholderFrame";
 import { ParallaxImage } from "@/components/media/ParallaxImage";
@@ -88,18 +89,18 @@ export function RoomsCarousel() {
             behind the cards, darkened and blended into the ivory top and bottom. */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 overflow-hidden"
+          className="pointer-events-none absolute inset-0 overflow-clip"
         >
           <ParallaxImage src="https://images.pexels.com/photos/1144176/pexels-photo-1144176.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1600&h=1066" />
-          <div className="absolute inset-0 bg-forest-950/45" />
-          <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-ivory to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-ivory to-transparent" />
+          <div className="absolute inset-0 bg-forest-950/35" />
+          <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-ivory to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-ivory to-transparent" />
         </div>
 
         <div
           role="region"
           aria-label="Our rooms"
-          className="relative overflow-hidden py-12 [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)] md:py-16"
+          className="relative overflow-hidden py-24 [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)] md:py-36"
         >
           <ul className="rooms-marquee m-0 list-none p-0">
             {rooms.map((room, i) => (
@@ -133,7 +134,7 @@ function RoomCardItem({
   const ratio = room.ratio ?? "4/5";
   return (
     <li className="mr-6 shrink-0 lg:mr-8" aria-hidden={duplicate || undefined}>
-      <Link
+      <SpotlightLink
         href={`/stays/${room.slug}`}
         tabIndex={duplicate ? -1 : undefined}
         draggable={false}
@@ -204,7 +205,7 @@ function RoomCardItem({
             </span>
           </div>
         </div>
-      </Link>
+      </SpotlightLink>
     </li>
   );
 }

@@ -7,7 +7,7 @@ export function MobileBookingBar() {
   const engine = buildBookingUrl();
   const href = engine !== "#" ? engine : buildWhatsAppLink();
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-ink/10 bg-ivory-soft/95 p-3 backdrop-blur-md md:hidden">
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-ink/10 bg-ivory-soft p-3 md:hidden">
       <a
         href={href}
         target="_blank"

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Hanken_Grotesk } from "next/font/google";
 import "./globals.css";
+import { OffscreenPause } from "@/components/providers/OffscreenPause";
 import { LenisProvider } from "@/components/providers/LenisProvider";
 import { TopNav } from "@/components/nav/TopNav";
 import { Footer } from "@/components/nav/Footer";
@@ -8,7 +9,7 @@ import { WhatsAppFloat } from "@/components/booking/WhatsAppFloat";
 import { MobileBookingBar } from "@/components/booking/MobileBookingBar";
 import { Analytics } from "@/components/analytics/Analytics";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { lodgingSchema } from "@/lib/schema";
+import { organizationSchema } from "@/lib/schema";
 import { site } from "@/content/site";
 import { Preloader } from "@/components/sections/Preloader";
 
@@ -49,6 +50,11 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${cormorant.variable} ${hanken.variable}`}>
+      <head>
+        {/* Warm up the placeholder-image CDN before first paint asks for it. */}
+        <link rel="preconnect" href="https://images.pexels.com" />
+        <link rel="dns-prefetch" href="https://images.pexels.com" />
+      </head>
       <body className="min-h-dvh bg-forest-950 font-sans text-ink antialiased">
         <Preloader />
         <a
@@ -57,7 +63,9 @@ export default function RootLayout({
         >
           Skip to content
         </a>
-        <JsonLd data={lodgingSchema()} />
+        {/* Group-level schema on every page; each property page adds its own,
+            and Riverside's Resort schema lives on the Riverside routes. */}
+        <JsonLd data={organizationSchema()} />
         <LenisProvider>
           <TopNav />
           <main id="main">{children}</main>
@@ -66,6 +74,7 @@ export default function RootLayout({
         <WhatsAppFloat />
         <MobileBookingBar />
         <Analytics />
+        <OffscreenPause />
         <div className="grain-overlay" aria-hidden="true" />
       </body>
     </html>
