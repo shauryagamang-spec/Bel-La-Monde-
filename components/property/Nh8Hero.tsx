@@ -32,20 +32,18 @@ const HEADLINE = [
   "your bags are down.",
 ];
 
-// SLOT: five arrival moments (licensed placeholders / branded plates for now).
+// Five arrival moments, in the order a guest lives them: the gate, the key,
+// the evening (centre plate, becomes the full-bleed backdrop), the ballroom,
+// and the room where the bags finally go down. Photos: NH-8 shoot, graded warm.
 const PLATES: ({ img: string } | { grad: string })[] = [
+  { img: "/media/nh8/hero-arrival-facade.webp" },
+  { img: "/media/nh8/hero-checkin.webp" },
   {
-    img: "https://images.pexels.com/photos/1144176/pexels-photo-1144176.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1200&h=800",
+    // Centre plate: becomes the hero backdrop.
+    img: "/media/nh8/hero-estate-night.webp",
   },
-  { grad: "bg-gradient-to-br from-[#2a3138] via-[#1b2026] to-[#0e1114]" },
-  {
-    // Centre plate — becomes the hero backdrop.
-    img: "https://images.pexels.com/photos/5868172/pexels-photo-5868172.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1920&h=1280",
-  },
-  { grad: "bg-gradient-to-br from-forest-600 via-forest-800 to-forest-950" },
-  {
-    img: "https://images.pexels.com/photos/34676607/pexels-photo-34676607.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1200&h=800",
-  },
+  { img: "/media/nh8/hero-ballroom.webp" },
+  { img: "/media/nh8/hero-room.webp" },
 ];
 
 export function Nh8Hero({ property, wa }: { property: Property; wa: string }) {

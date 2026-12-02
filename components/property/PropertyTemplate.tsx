@@ -18,6 +18,7 @@ import { BrassSeam } from "@/components/primitives/BrassSeam";
 import { Reveal } from "@/components/primitives/Reveal";
 import { StaggerGrid, StaggerItem } from "@/components/primitives/Stagger";
 import { PlaceholderFrame } from "@/components/media/PlaceholderFrame";
+import { SmartImage } from "@/components/media/SmartImage";
 import { PropertyHero } from "@/components/property/PropertyHero";
 import { CinderellaHero } from "@/components/property/CinderellaHero";
 import { Nh8Hero } from "@/components/property/Nh8Hero";
@@ -30,6 +31,7 @@ import { TaggedWall } from "@/components/property/TaggedWall";
 import { ReachUs } from "@/components/property/ReachUs";
 import { properties, type Property } from "@/content/properties";
 import { site } from "@/content/site";
+import { propertyMedia, type MediaImage } from "@/content/propertyMedia";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { propertySchema } from "@/lib/schema";
 
@@ -49,6 +51,7 @@ import { propertySchema } from "@/lib/schema";
 export function PropertyTemplate({ slug }: { slug: string }) {
   const property = properties.find((p) => p.slug === slug);
   if (!property) return null;
+  const media = propertyMedia[property.slug];
   const wa = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(
     `Hi, I'd like to enquire about ${property.name}.`,
   )}`;
@@ -80,12 +83,12 @@ export function PropertyTemplate({ slug }: { slug: string }) {
       {/* Guest voices after the product has been shown, before the offer ask. */}
       <GuestVoices slug={property.slug} />
       <Offers />
-      <Events wa={wa} />
+      <Events wa={wa} image={media?.events} />
       {/* Tagged wall follows the celebration pitch — guests' own frames. */}
       <TaggedWall slug={property.slug} />
       <ReachUs slugs={[property.slug]} />
       <Story property={property} />
-      <Gallery />
+      <Gallery images={media?.gallery} />
       <ContactBand property={property} wa={wa} />
     </>
   );
@@ -198,7 +201,7 @@ function Offers() {
 }
 
 /* 7 · WEDDINGS & EVENTS — high-ticket, enquiry-driven. */
-function Events({ wa }: { wa: string }) {
+function Events({ wa, image }: { wa: string; image?: MediaImage }) {
   return (
     <Section className="bg-forest-950 text-ivory">
       <Container>
@@ -222,7 +225,17 @@ function Events({ wa }: { wa: string }) {
             </a>
           </div>
           <Reveal className="overflow-hidden rounded-2xl ring-1 ring-ivory/10">
-            <PlaceholderFrame ratio="4/3" bare />
+            {image ? (
+              <SmartImage
+                src={image.src}
+                alt={image.alt}
+                ratio="4/3"
+                sizes="(min-width: 1024px) 40rem, 100vw"
+                hover
+              />
+            ) : (
+              <PlaceholderFrame ratio="4/3" bare />
+            )}
           </Reveal>
         </div>
       </Container>
@@ -251,7 +264,7 @@ function Story({ property }: { property: Property }) {
 }
 
 /* 10 · GALLERY. */
-function Gallery() {
+function Gallery({ images }: { images?: MediaImage[] }) {
   return (
     <Section className="bg-ivory">
       <Container>
@@ -264,15 +277,29 @@ function Gallery() {
           className="mt-14 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
           stagger={0.06}
         >
-          {Array.from({ length: 8 }).map((_, i) => (
+          {images
+            ? images.map((img) => (
+                <StaggerItem key={img.src} className="overflow-hidden rounded-lg">
+                  <SmartImage
+                    src={img.src}
+                    alt={img.alt}
+                    ratio="1/1"
+                    sizes="(min-width: 1024px) 18rem, (min-width: 640px) 33vw, 50vw"
+                    hover
+                  />
+                </StaggerItem>
+              ))
+            : Array.from({ length: 8 }).map((_, i) => (
             <StaggerItem key={i} className="overflow-hidden rounded-lg">
               <PlaceholderFrame ratio="1/1" bare />
             </StaggerItem>
           ))}
         </StaggerGrid>
+        {!images && (
         <p className="mt-6 flex items-center justify-center gap-2 text-[0.62rem] uppercase tracking-[0.28em] text-ink-muted">
           <Camera className="size-3.5" /> Real photography to come
         </p>
+        )}
       </Container>
     </Section>
   );

@@ -7,6 +7,7 @@ import { Container } from "@/components/primitives/Container";
 import { SectionHeading } from "@/components/primitives/SectionHeading";
 import { BrassSeam } from "@/components/primitives/BrassSeam";
 import { PlaceholderFrame } from "@/components/media/PlaceholderFrame";
+import { SmartImage } from "@/components/media/SmartImage";
 import { spotlightMove } from "@/components/primitives/SpotlightLink";
 import { roomsFor, type BookableRoom } from "@/content/bookingCatalog";
 
@@ -63,7 +64,16 @@ function RoomCard({ room, bookHref }: { room: BookableRoom; bookHref: string }) 
     >
       <div className="overflow-hidden">
         <div className="transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]">
-          <PlaceholderFrame ratio="3/4" label={`${room.name} — photo to come`} />
+          {room.image ? (
+            <SmartImage
+              src={room.image}
+              alt={room.name}
+              ratio="3/4"
+              sizes="(min-width: 640px) 22rem, 80vw"
+            />
+          ) : (
+            <PlaceholderFrame ratio="3/4" label={`${room.name} — photo to come`} />
+          )}
         </div>
       </div>
       <div className="p-6">
