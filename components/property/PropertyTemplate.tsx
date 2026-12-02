@@ -23,6 +23,7 @@ import { PropertyHero } from "@/components/property/PropertyHero";
 import { CinderellaHero } from "@/components/property/CinderellaHero";
 import { Nh8Hero } from "@/components/property/Nh8Hero";
 import { Nh8DecorFilm } from "@/components/property/Nh8DecorFilm";
+import { Nh8Reels } from "@/components/property/Nh8Reels";
 import { PropertyBookingBand } from "@/components/property/PropertyBookingBand";
 import { PropertyTrustBar } from "@/components/property/PropertyTrustBar";
 import { RoomGallery } from "@/components/property/RoomGallery";
@@ -88,6 +89,8 @@ export function PropertyTemplate({ slug }: { slug: string }) {
       <Offers />
       <Events wa={wa} image={media?.events} />
       {/* Tagged wall follows the celebration pitch — guests' own frames. */}
+      {/* NH-8: top Instagram reels as short muted previews. */}
+      {property.slug === "nh8" && <Nh8Reels />}
       <TaggedWall slug={property.slug} />
       <ReachUs slugs={[property.slug]} />
       <Story property={property} />
