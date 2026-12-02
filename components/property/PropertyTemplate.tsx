@@ -120,8 +120,8 @@ function Experiences({ data }: { data?: PropertyMedia["experiences"] }) {
       <Container>
         <BrassSeam align="left" className="mb-8 w-16" />
         <SectionHeading
-          eyebrow="Experiences"
-          title="Things to do here."
+          eyebrow={data?.eyebrow ?? "Experiences"}
+          title={data?.title ?? "Things to do here."}
           intro={
             data?.intro ??
             "The reason guests choose this property. Swap in the real experiences — and the photos that sell them."

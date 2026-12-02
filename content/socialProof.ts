@@ -7,7 +7,7 @@
  * shape ("I expected X — got Y"), with anonymous stay-type attributions (no
  * invented names). Replace with REAL guest words, used with permission, before
  * launch. Hashtags and handles are PROPOSALS — confirm the real accounts. Tagged
- * tiles are licensed Pexels stand-ins until the real feed / approved UGC lands.
+ * tiles are each property's own photos until the real feed / approved UGC lands.
  * All logged in CONTENT-TODO.md.
  */
 
@@ -41,57 +41,17 @@ export type SocialProof = {
 
 const VERIFIED_IG = "https://instagram.com/bellamonderiverside";
 
-const px = (id: string, alt: string) => ({
-  src: `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=900&h=900`,
+// A property's own photography (public/media/<dir>).
+const inMedia = (dir: string) => (file: string, alt: string) => ({
+  src: `/media/${dir}/${file}`,
   alt,
 });
-
-// Licensed Pexels stand-ins, chosen per property's character (lawns & lights,
-// rooms & lobbies, mandaps, plates). SLOT: real UGC / live feed.
-const P = {
-  // Riverside (already used sitewide)
-  riverGold: px("1144176", "Placeholder — golden hour on the river"),
-  river: px("34676607", "Placeholder — riverside view"),
-  // Evening lawns & celebrations
-  lawnLights: px("10994594", "Placeholder — lawn lit with hanging lights and florals"),
-  firstDance: px("15964966", "Placeholder — couple dancing under string lights"),
-  marigoldStage: px("39820649", "Placeholder — marigold stage with lanterns"),
-  lanternTable: px("9816246", "Placeholder — table under fairy lights"),
-  fairyLights: px("30198271", "Placeholder — cascade of warm fairy lights"),
-  bananaLeaf: px("12718058", "Placeholder — floral arrangement on banana leaves"),
-  outdoorSetup: px("33485973", "Placeholder — outdoor wedding setup with florals"),
-  // Estate weddings
-  pinkFloral: px("31307953", "Placeholder — outdoor wedding with pink florals"),
-  mandap: px("33417236", "Placeholder — ornate outdoor mandap"),
-  marigold: px("11255470", "Placeholder — marigold garland detail"),
-  courtyard: px("33485963", "Placeholder — sunlit courtyard wedding setup"),
-  haldi: px("37331187", "Placeholder — haldi decor detail"),
-  nightCeremony: px("13434426", "Placeholder — outdoor ceremony at night"),
-  garlands: px("20626529", "Placeholder — floral garlands on banana leaves"),
-  // Rooms & lobbies
-  room: px("34496702", "Placeholder — spacious hotel room"),
-  roomBreakfast: px("6466281", "Placeholder — in-room breakfast"),
-  lobbyGreen: px("40258716", "Placeholder — sunlit lobby seating"),
-  linens: px("2736384", "Placeholder — crisp white bed linens"),
-  sheerRoom: px("7507131", "Placeholder — softly lit room, sheer curtains"),
-  lobby: px("12284844", "Placeholder — hotel lobby"),
-  palmLounge: px("31264600", "Placeholder — lounge with palms beyond the glass"),
-  roomModern: px("237371", "Placeholder — contemporary hotel room"),
-  roomWhite: px("39338444", "Placeholder — bright bedroom"),
-  lobbyFloral: px("40624159", "Placeholder — lobby with floral arrangements"),
-  roomWood: px("5379062", "Placeholder — room with classic wooden furniture"),
-  lobbyLight: px("28999497", "Placeholder — lobby in natural light"),
-  turndown: px("6466496", "Placeholder — pillows being arranged"),
-  chandelier: px("15404887", "Placeholder — room with chandelier"),
-  // Plates & tables
-  plate: px("23644633", "Placeholder — plated starter"),
-  plateGourmet: px("1327393", "Placeholder — plated main course"),
-  tableWine: px("7627418", "Placeholder — served table with wine"),
-  cocktails: px("15326834", "Placeholder — cocktail toast"),
-  platesTop: px("12018270", "Placeholder — plates from above"),
-  candleBar: px("16300405", "Placeholder — candlelit bar"),
-  toast: px("8922187", "Placeholder — table raising a toast"),
-};
+const cf = inMedia("cinderella");
+const belT = inMedia("bellanta");
+const oodT = inMedia("oodles");
+const bluT = inMedia("blu");
+const nh8T = inMedia("nh8");
+const groupT = inMedia("group");
 
 export const socialProof: Record<string, SocialProof> = {
   group: {
@@ -140,7 +100,17 @@ export const socialProof: Record<string, SocialProof> = {
       title: "Seen through your lens.",
       intro:
         "Tag your stay, your celebration, your long lunch — the best moments from across the family end up here.",
-      tiles: [P.riverGold, P.lawnLights, P.room, P.mandap, P.plate, P.river, P.cocktails],
+      // One real frame from every property in the family, until tagged guest
+      // posts are approved for this wall.
+      tiles: [
+        cf("tagged-floral-arches.jpg", "A tunnel of floral arches across the lawn at night · Cinderella Farms"),
+        groupT("tagged-riverside-breakfast.jpg", "Breakfast laid on a table by the river · Bellamonde Riverside"),
+        bluT("tagged-gold-lanterns.jpg", "Gold lanterns and tealights around an ornate mirror · Bellamonde Blu"),
+        oodT("tagged-white-floral-ring.jpg", "A white floral ring around gold candle stands · Oodles"),
+        nh8T("gallery-stage.webp", "Wedding stage under a canopy of white florals · Bellamonde NH-8"),
+        belT("tagged-candles-roses.jpg", "Candles, lanterns and red roses along a velvet-draped walkway · Bellanta"),
+        bluT("tagged-pink-cabana.jpg", "A round pink cabana with ribbon walls on the lawn, by day · Bellamonde Blu"),
+      ],
     },
   },
 
@@ -190,7 +160,17 @@ export const socialProof: Record<string, SocialProof> = {
       title: "The lawns, after dark.",
       intro:
         "Tag your evening at Blu — first dances, phuljhadi exits and the lights coming up over the lawn.",
-      tiles: [P.lawnLights, P.marigoldStage, P.firstDance, P.lanternTable, P.bananaLeaf, P.fairyLights, P.outdoorSetup],
+      // Blu's own photographs (Drive › BEL LA MONDE CHATTARPUR) until tagged
+      // guest posts are approved for this wall.
+      tiles: [
+        bluT("tagged-lantern-table.jpg", "A copper lantern, a tealight and a posy of flowers on a teal velvet table"),
+        bluT("tagged-candles-roses.jpg", "Candles and red roses on a red tablecloth at night"),
+        bluT("tagged-arched-window-florals.jpg", "A tall arrangement of roses on a round table in front of an arched window"),
+        bluT("tagged-floral-swing.jpg", "A swing wound with white and lilac flowers, by day"),
+        bluT("tagged-gold-table-candles.jpg", "White flowers in silver vases and candles on a gold table, before arched windows"),
+        bluT("tagged-gold-lanterns.jpg", "Gold lanterns and tealights around an ornate mirror, among palms"),
+        bluT("tagged-pink-cabana.jpg", "A round pink cabana with ribbon walls and red cushions on the lawn, by day"),
+      ],
     },
   },
 
@@ -288,7 +268,17 @@ export const socialProof: Record<string, SocialProof> = {
       title: "Your day, your frame.",
       intro:
         "Tag the estate — entries, varmalas, the grounds lit for the night. Our favourites end up here.",
-      tiles: [P.courtyard, P.mandap, P.marigold, P.pinkFloral, P.haldi, P.nightCeremony, P.garlands],
+      // The estate's own photographs (Drive › CINDERELLA FARMS PICTURES) until
+      // tagged guest posts are approved for this wall.
+      tiles: [
+        cf("tagged-floral-arches.jpg", "A tunnel of floral arches across the lawn at night"),
+        cf("tagged-pavilion-aisle.jpg", "A rose-lined aisle up to the lit pavilion stage"),
+        cf("tagged-glass-dome-chandelier.jpg", "A crystal chandelier under the glass dome at night"),
+        cf("tagged-dome-mandap-night.jpg", "A domed mandap in pink drapes on the lawn at night"),
+        cf("tagged-floral-ring.jpg", "A floral ring backdrop in the garden at night"),
+        cf("tagged-gold-conservatory.jpg", "The glass conservatory lit gold under its chandelier"),
+        cf("tagged-white-floral-pillars.jpg", "White floral pillars on the lawn by day"),
+      ],
     },
   },
 
@@ -340,7 +330,17 @@ export const socialProof: Record<string, SocialProof> = {
       title: "Be the first frame.",
       intro:
         "The wall fills up when the doors open — tag your first stay at Bellanta and you might lead it.",
-      tiles: [P.roomModern, P.lobbyFloral, P.roomWhite, P.roomWood, P.turndown, P.lobbyLight, P.chandelier],
+      // Bellanta's own photographs (Drive › Bellanta libraries) until tagged
+      // guest posts are approved for this wall.
+      tiles: [
+        belT("tagged-candles-roses.jpg", "Candles, lanterns and red roses along a velvet-draped walkway"),
+        belT("tagged-fan-wall.jpg", "A wall of colourful fans and flowers, lit at dusk"),
+        belT("tagged-floral-console.jpg", "A pink and white flower ball above a console of candles and lanterns"),
+        belT("tagged-marigold-entrance.jpg", "An entrance dressed with marigold garlands and brass lamps"),
+        belT("tagged-pink-table.jpg", "A pink-clothed table with gold chargers and flowers on the lawn"),
+        belT("tagged-velvet-sofa.jpg", "A velvet sofa between gold ring tables, before a lace-patterned backdrop"),
+        belT("tagged-vintage-car.jpg", "A vintage-style car on a red carpet behind brass stanchions, beside the hotel doors"),
+      ],
     },
   },
 
@@ -390,7 +390,17 @@ export const socialProof: Record<string, SocialProof> = {
       title: "Shot before the first bite.",
       intro:
         "We know you photograph the food first. Tag it — the best plates (and the best tables) end up here.",
-      tiles: [P.tableWine, P.plate, P.cocktails, P.plateGourmet, P.candleBar, P.platesTop, P.toast],
+      // Oodles' own photographs (Drive › Oodles libraries) until tagged guest
+      // posts are approved for this wall.
+      tiles: [
+        oodT("tagged-pink-floral-arch.jpg", "A pink and white floral arch around gold candle stands"),
+        oodT("tagged-colour-drapes.jpg", "Orange, pink and yellow drapes with crystal chandeliers, hanging kites and flowers by day"),
+        oodT("tagged-ivory-drapes-chandelier.jpg", "Ivory drapes and a crystal chandelier above white lattice planters of flowers"),
+        oodT("tagged-rose-petals-candles.jpg", "Rose petals, candles and a vase of flowers on a mirrored table"),
+        oodT("tagged-sunflower-arch.jpg", "Sunflower and rose arches over a marble corridor lined with flower stands"),
+        oodT("tagged-white-floral-ring.jpg", "A white floral ring around gold candle stands against black drapes"),
+        oodT("tagged-green-drapes-florals.jpg", "White flowers in gold planters along green drapes, with crystal strands above a chevron floor"),
+      ],
     },
   },
 };

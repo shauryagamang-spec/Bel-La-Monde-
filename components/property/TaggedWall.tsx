@@ -13,7 +13,7 @@ import { getSocialProof } from "@/content/socialProof";
  * IntersectionObserver, fires once) and zoom on hover with an @handle overlay.
  * Server component — the only client island is the copy-hashtag button.
  *
- * Tiles are licensed Pexels stand-ins; hashtag/handle are proposals until the
+ * Tiles are each property's own photos; hashtag/handle are proposals until the
  * real accounts are confirmed (content/socialProof.ts, CONTENT-TODO.md). SLOT:
  * swap `tiles` for the live feed or approved UGC — same shape, no layout change.
  */
