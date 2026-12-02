@@ -57,6 +57,8 @@ const cf = inMedia("cinderella");
 const belT = inMedia("bellanta");
 const oodT = inMedia("oodles");
 const bluT = inMedia("blu");
+const nh8T = inMedia("nh8");
+const groupT = inMedia("group");
 
 const P = {
   // Riverside (already used sitewide)
@@ -150,7 +152,17 @@ export const socialProof: Record<string, SocialProof> = {
       title: "Seen through your lens.",
       intro:
         "Tag your stay, your celebration, your long lunch — the best moments from across the family end up here.",
-      tiles: [P.riverGold, P.lawnLights, P.room, P.mandap, P.plate, P.river, P.cocktails],
+      // One real frame from every property in the family, until tagged guest
+      // posts are approved for this wall.
+      tiles: [
+        cf("tagged-floral-arches.jpg", "A tunnel of floral arches across the lawn at night · Cinderella Farms"),
+        groupT("tagged-riverside-breakfast.jpg", "Breakfast laid on a table by the river · Bellamonde Riverside"),
+        bluT("tagged-gold-lanterns.jpg", "Gold lanterns and tealights around an ornate mirror · Bellamonde Blu"),
+        oodT("tagged-white-floral-ring.jpg", "A white floral ring around gold candle stands · Oodles"),
+        nh8T("gallery-stage.webp", "Wedding stage under a canopy of white florals · Bellamonde NH-8"),
+        belT("tagged-candles-roses.jpg", "Candles, lanterns and red roses along a velvet-draped walkway · Bellanta"),
+        bluT("tagged-pink-cabana.jpg", "A round pink cabana with ribbon walls on the lawn, by day · Bellamonde Blu"),
+      ],
     },
   },
 

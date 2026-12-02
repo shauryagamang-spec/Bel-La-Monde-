@@ -34,8 +34,8 @@ export const properties: Property[] = [
     tagline:
       "A luxury resort on the banks of the Kosi — private-pool suites, and Corbett a jeep-ride away.",
     href: "/riverside",
-    image:
-      "https://images.pexels.com/photos/1144176/pexels-photo-1144176.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1000&h=1250",
+    // The Kosi riverbed and the resort from above (frame of BellaMond-web.mp4, 8.5 s)
+    image: "/media/riverside/card.jpg",
     ready: true,
     flagship: true,
   },

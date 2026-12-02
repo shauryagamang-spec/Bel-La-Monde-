@@ -8,7 +8,7 @@ import { AnimatedHeading } from "@/components/primitives/AnimatedHeading";
 import { Reveal } from "@/components/primitives/Reveal";
 import { BrassSeam } from "@/components/primitives/BrassSeam";
 import { StaggerGrid, StaggerItem } from "@/components/primitives/Stagger";
-import { PlaceholderFrame } from "@/components/media/PlaceholderFrame";
+import { SmartImage } from "@/components/media/SmartImage";
 import { GroupHero } from "@/components/property/GroupHero";
 import { GuestVoices } from "@/components/property/GuestVoices";
 import { TaggedWall } from "@/components/property/TaggedWall";
@@ -38,25 +38,37 @@ const enquireWa = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(
 
 // Each occasion opens the group showcase (/occasions) at its category — the
 // best work across ALL properties, which then cross-links each address.
-// Photos are labelled placeholders until the shoots land (see CONTENT-TODO).
+// Photos are the properties' own (square crops in /media/group/).
 const occasions = [
   {
     title: "Meetings & conferences",
     venue: "Across the family — led by Bellamonde NH-8",
     href: "/occasions#meetings",
-    photoLabel: "Boardroom photo to come",
+    // Bellanta, Windsor hall (DSC02013)
+    photo: {
+      src: "/media/group/occasion-meetings.jpg",
+      alt: "Delegates at round tables in a ballroom under a gilded ceiling and chandeliers",
+    },
   },
   {
     title: "Events & celebrations",
     venue: "Across the family — led by Bellamonde Blu",
     href: "/occasions#events",
-    photoLabel: "Celebration photo to come",
+    // Blu, the lawn stage at night
+    photo: {
+      src: "/media/group/occasion-events.jpg",
+      alt: "A stage of peach drapes and a rose wall, lit up on the lawn at night",
+    },
   },
   {
     title: "Timeless weddings",
     venue: "Across the family — led by Cinderella Farms",
     href: "/occasions#weddings",
-    photoLabel: "Wedding photo to come",
+    // Cinderella Farms (DSC03375)
+    photo: {
+      src: "/media/group/occasion-weddings.jpg",
+      alt: "A domed floral mandap with a brass bell on the lawn by day",
+    },
   },
 ];
 
@@ -111,7 +123,12 @@ export default function GroupHome() {
                 <Link href={o.href} className="group block">
                   <div className="overflow-hidden rounded-sm">
                     <div className="transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]">
-                      <PlaceholderFrame ratio="1/1" label={o.photoLabel} />
+                      <SmartImage
+                        src={o.photo.src}
+                        alt={o.photo.alt}
+                        ratio="1/1"
+                        sizes="(min-width: 1024px) 26rem, (min-width: 640px) 50vw, 100vw"
+                      />
                     </div>
                   </div>
                   {/* Offset caption card riding the image's bottom edge. */}
